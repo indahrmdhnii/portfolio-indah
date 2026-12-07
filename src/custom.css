@@ -1606,3 +1606,14 @@ img.hero-photo-heart { width: 50px; height: 50px; }
 .ck-section, .ck-section h2, .ck-section h3, .ck-section h4, .ck-section h5, .ck-section p, .ck-section a, .ck-section button, .ck-section span { font-family:"Roboto Variable", Roboto, Inter, system-ui, sans-serif; }
 .ck-section .ck-eyebrow, .ck-section .ck-status, .ck-section .ck-product-link, .ck-section .ck-email a { font-family:"JetBrains Mono", ui-monospace, monospace; letter-spacing:0; }
 .ck-section .section-title-spark { font-family:inherit; }
+/* orbit radius follows the orbit box itself so logos never spill out (no cropping on tablets/narrow laptops) */
+.ck-orbit-wrap { container-type:inline-size; --chip:58px; }
+.ck-chip { width:var(--chip); height:var(--chip); margin:calc(var(--chip) / -2) 0 0 calc(var(--chip) / -2);
+  transform:rotate(var(--a)) translateX(calc(50cqw - var(--chip) / 2 - 8px)) rotate(calc(-1 * var(--a))); }
+.ck-orbit-ring { inset:calc(var(--chip) / 2 + 8px); }
+@media (max-width: 767px) { .ck-orbit-wrap { --chip:48px; } }
+/* offers: simple, no icons, one flat style */
+.ck-offer, .ck-offer-invest, .ck-offer-partner, .ck-offer-public { background:var(--ck-card); padding:20px 22px; border-radius:20px; }
+.ck-offer p { margin:6px 0 16px; }
+@media (min-width: 768px) and (max-width: 900px) { .ck-offers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } .ck-offer { padding:18px; } }
+.ck-orbit-wrap.is-paused .ck-orbit, .ck-orbit-wrap.is-paused .ck-chip img { animation-play-state:paused; }

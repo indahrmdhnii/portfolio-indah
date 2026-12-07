@@ -1,6 +1,6 @@
 import '@fontsource-variable/roboto/wght.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import SectionTitle from '../fx/SectionTitle';
 import DraggableDaisy from '../fx/DraggableDaisy';
 import { ArrowUpRight, Mail } from 'lucide-react';
@@ -8,14 +8,6 @@ import { useDarkMode } from '../../contexts/DarkModeContext';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { corekind } from '../../data/corekind';
-import type { OfferKind } from '../../data/corekind';
-import { icons3d } from '../../assets/icons3d';
-
-const offerIcon: Record<OfferKind, string> = {
-  invest: icons3d.bulb,
-  partner: icons3d.heart,
-  public: icons3d.daisy,
-};
 
 /** Featured venture: CoreKind, the sociotech company Indah co-founded, with its products and ways to join in. */
 const CoreKind = () => {
@@ -25,6 +17,19 @@ const CoreKind = () => {
   const ck = corekind;
   const [active, setActive] = useState<number | null>(null);
   const current = active !== null ? ck.products[active] : null;
+  // The explanation only shows while a logo is hovered/tapped. A short grace period lets the
+  // pointer travel from the logo down to the card (to click its link) without it vanishing.
+  const hideTimer = useRef<number | undefined>(undefined);
+  const exploreRef = useRef<HTMLDivElement>(null);
+  const show = (i: number) => { window.clearTimeout(hideTimer.current); setActive(i); };
+  const keep = () => window.clearTimeout(hideTimer.current);
+  const hideSoon = () => { window.clearTimeout(hideTimer.current); hideTimer.current = window.setTimeout(() => setActive(null), 350); };
+  useEffect(() => {
+    // tapping anywhere outside the orbit closes it (phones have no "mouse leave")
+    const onDown = (e: PointerEvent) => { if (!exploreRef.current?.contains(e.target as Node)) setActive(null); };
+    document.addEventListener('pointerdown', onDown);
+    return () => { document.removeEventListener('pointerdown', onDown); window.clearTimeout(hideTimer.current); };
+  }, []);
 
   return (
     <section
@@ -68,8 +73,8 @@ const CoreKind = () => {
             </div>
 
             {/* Logo with the six projects orbiting around it: hover or tap a logo to read about it */}
-            <div className="ck-explore">
-              <div className="ck-orbit-wrap">
+            <div className="ck-explore" ref={exploreRef}>
+              <div className={`ck-orbit-wrap ${active !== null ? 'is-paused' : ''}`}>
                 <div className="ck-orbit-ring" aria-hidden="true" />
                 <div className="ck-orbit">
                   {ck.products.map((p, i) => (
@@ -77,9 +82,11 @@ const CoreKind = () => {
                       <button
                         type="button"
                         className={`ck-chip-btn ${active === i ? 'is-active' : ''}`}
-                        onMouseEnter={() => setActive(i)}
-                        onFocus={() => setActive(i)}
-                        onClick={() => setActive(i)}
+                        onPointerEnter={(e) => { if (e.pointerType === 'mouse') show(i); }}
+                        onPointerLeave={(e) => { if (e.pointerType === 'mouse') hideSoon(); }}
+                        onFocus={() => show(i)}
+                        onBlur={hideSoon}
+                        onClick={() => show(i)}
                         aria-label={p.name}
                         aria-pressed={active === i}
                       >
@@ -91,7 +98,9 @@ const CoreKind = () => {
                 <img src={ck.logo} alt="CoreKind" className="ck-core" />
               </div>
 
-              <div className="ck-info" aria-live="polite">
+              <div className="ck-info" aria-live="polite"
+                onPointerEnter={(e) => { if (e.pointerType === 'mouse' && active !== null) keep(); }}
+                onPointerLeave={(e) => { if (e.pointerType === 'mouse') hideSoon(); }}>
                 {current ? (
                   <div key={current.name} className="ck-info-card">
                     <span className="ck-product-top">
@@ -124,7 +133,6 @@ const CoreKind = () => {
             <div className="ck-offers">
               {ck.offers.map((o, i) => (
                 <div key={o.kind} className={`ck-offer ck-offer-${o.kind}`} data-reveal="up" style={{ ['--i' as string]: i }}>
-                  <img src={offerIcon[o.kind]} alt="" className="ck-offer-icon" loading="lazy" />
                   <h5>{t(o.title)}</h5>
                   <p>{t(o.desc)}</p>
                   <a className="ck-btn ck-btn-offer" href={o.href} target="_blank" rel="noopener noreferrer">
