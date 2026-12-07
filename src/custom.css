@@ -1613,7 +1613,7 @@ img.hero-photo-heart { width: 50px; height: 50px; }
 .ck-orbit-ring { inset:calc(var(--chip) / 2 + 8px); }
 @media (max-width: 767px) { .ck-orbit-wrap { --chip:48px; } }
 /* offers: simple, no icons, one flat style */
-.ck-offer, .ck-offer-invest, .ck-offer-partner, .ck-offer-public { background:var(--ck-card); padding:20px 22px; border-radius:20px; }
+.ck-offer { padding:20px 22px; border-radius:20px; }
 .ck-offer p { margin:6px 0 16px; }
 @media (min-width: 768px) and (max-width: 900px) { .ck-offers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } .ck-offer { padding:18px; } }
 .ck-orbit-wrap.is-paused .ck-orbit, .ck-orbit-wrap.is-paused .ck-chip img { animation-play-state:paused; }
