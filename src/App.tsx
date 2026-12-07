@@ -23,6 +23,7 @@ import './custom.css'
 const Contact = lazy(() => import('./pages/Contact'))
 
 // Lazy load below-the-fold components for better initial load
+const CoreKind = lazy(() => import('./components/section/CoreKind'))
 const Projects = lazy(() => import('./components/section/Projects'))
 const Experience = lazy(() => import('./components/section/Experience'))
 const Skills = lazy(() => import('./components/section/Skills'))
@@ -43,6 +44,9 @@ function HomePage() {
       <Highlights />
       <Suspense fallback={<div className="h-64" />}>
         <GrowCorner />
+      </Suspense>
+      <Suspense fallback={<div className="h-screen" />}>
+        <CoreKind />
       </Suspense>
       <Suspense fallback={<div className="h-screen flex items-center justify-center">Loading...</div>}>
         <Projects />
