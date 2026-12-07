@@ -1,3 +1,5 @@
+import '@fontsource-variable/roboto/wght.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
 import { useState } from 'react';
 import SectionTitle from '../fx/SectionTitle';
 import DraggableDaisy from '../fx/DraggableDaisy';

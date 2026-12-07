@@ -1602,3 +1602,7 @@ img.hero-photo-heart { width: 50px; height: 50px; }
   .ck-info { min-height:120px; }
 }
 .ck-chip-btn, .ck-chip-btn:focus { outline:none !important; box-shadow:none; -webkit-tap-highlight-color:transparent; }
+/* CoreKind uses its own brand fonts (same as corekind.io) */
+.ck-section, .ck-section h2, .ck-section h3, .ck-section h4, .ck-section h5, .ck-section p, .ck-section a, .ck-section button, .ck-section span { font-family:"Roboto Variable", Roboto, Inter, system-ui, sans-serif; }
+.ck-section .ck-eyebrow, .ck-section .ck-status, .ck-section .ck-product-link, .ck-section .ck-email a { font-family:"JetBrains Mono", ui-monospace, monospace; letter-spacing:0; }
+.ck-section .section-title-spark { font-family:inherit; }
