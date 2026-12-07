@@ -3,6 +3,7 @@ import '@fontsource/jetbrains-mono/latin-500.css';
 import { useEffect, useRef, useState } from 'react';
 import SectionTitle from '../fx/SectionTitle';
 import DraggableDaisy from '../fx/DraggableDaisy';
+import CoreKindStar from '../fx/CoreKindStar';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { useDarkMode } from '../../contexts/DarkModeContext';
 import { useThemeColors } from '../../hooks/useThemeColors';
@@ -21,6 +22,7 @@ const CoreKind = () => {
   // pointer travel from the logo down to the card (to click its link) without it vanishing.
   const hideTimer = useRef<number | undefined>(undefined);
   const exploreRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const show = (i: number) => { window.clearTimeout(hideTimer.current); setActive(i); };
   const keep = () => window.clearTimeout(hideTimer.current);
   const hideSoon = () => { window.clearTimeout(hideTimer.current); hideTimer.current = window.setTimeout(() => setActive(null), 350); };
@@ -34,9 +36,12 @@ const CoreKind = () => {
   return (
     <section
       id="corekind"
+      ref={sectionRef}
+      data-no-sparkle
       className={`ck-section py-20 relative ${isDarkMode ? 'ck-dark' : ''}`}
       style={{ background: themeColors.background.sections?.projects || themeColors.background.gradient }}
     >
+      <CoreKindStar areaRef={sectionRef} />
       <DraggableDaisy style={{ top: '5%', right: '8%' }} size={28} rotate={14} />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <SectionTitle subtitle={t(ck.sectionSubtitle)}>{t(ck.sectionTitle)}</SectionTitle>

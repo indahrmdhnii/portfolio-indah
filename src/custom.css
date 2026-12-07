@@ -1617,3 +1617,13 @@ img.hero-photo-heart { width: 50px; height: 50px; }
 .ck-offer p { margin:6px 0 16px; }
 @media (min-width: 768px) and (max-width: 900px) { .ck-offers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } .ck-offer { padding:18px; } }
 .ck-orbit-wrap.is-paused .ck-orbit, .ck-orbit-wrap.is-paused .ck-chip img { animation-play-state:paused; }
+/* CoreKind gold star cursor (desktop) and tap pop (touch) */
+.ck-star-cursor { position:fixed; left:0; top:0; z-index:70; pointer-events:none; opacity:0; transition:opacity .2s; will-change:transform; }
+.ck-star-cursor.is-on { opacity:1; }
+.ck-star-scale { transition:transform .35s cubic-bezier(.3,1.8,.5,1); }
+.ck-star-scale.is-pressed { transform:scale(1.5); transition-duration:.18s; }
+.ck-star-svg { display:block; width:24px; height:24px; filter:drop-shadow(0 3px 6px rgba(242,169,0,.45)); }
+.ck-star-cursor .ck-star-svg { animation:ck-spin 8s linear infinite; }
+.ck-star-pop { position:fixed; z-index:70; pointer-events:none; margin:-14px 0 0 -14px; animation:ck-star-pop .7s cubic-bezier(.2,.9,.3,1) forwards; }
+.ck-star-pop .ck-star-svg { width:28px; height:28px; }
+@keyframes ck-star-pop { 0% { transform:scale(.3) rotate(-40deg); opacity:0; } 30% { transform:scale(1.5) rotate(20deg); opacity:1; } 100% { transform:scale(1) rotate(90deg) translateY(-6px); opacity:0; } }
