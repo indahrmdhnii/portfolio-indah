@@ -755,6 +755,18 @@ export const play = {
     final: { en: "yes! let's work together", id: 'iya! yuk kerja bareng' } as L,
     cta: { en: 'Say hi →', id: 'Sapa aku →' } as L,
   },
+  photobooth: {
+    url: 'https://fancysnap.me',
+    kicker: { en: 'say cheese!', id: 'say cheese!' } as L,
+    title: { en: 'Step into my photobooth', id: 'Mampir ke photobooth-ku, yuk' } as L,
+    desc: {
+      en: 'FancySnap is a cute online photobooth I built. Pick a frame, snap four photos, decorate them, and save your strip.',
+      id: 'FancySnap adalah photobooth online lucu buatanku. Pilih frame, foto empat kali, hias, lalu simpan strip-mu.',
+    } as L,
+    cta: { en: 'Open FancySnap', id: 'Buka FancySnap' } as L,
+    previewAlt: { en: 'FancySnap photobooth start screen', id: 'Tampilan awal photobooth FancySnap' } as L,
+    fab: { en: 'Open my photobooth', id: 'Buka photobooth-ku' } as L,
+  },
   chart: {
     kicker: { en: 'water the daisies', id: 'siram daisy-nya' } as L,
     title: { en: 'Little ideas, big blooms', id: 'Ide kecil, mekar besar' } as L,

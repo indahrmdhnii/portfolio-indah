@@ -14,6 +14,7 @@ import ClickSounds from './components/fx/ClickSounds'
 import ScrollProgress from './components/fx/ScrollProgress'
 import Highlights from './components/section/Highlights'
 import DaisyMusic from './components/fx/DaisyMusic'
+import PhotoboothButton from './components/fx/PhotoboothButton'
 import { SplashContext } from './contexts/SplashContext'
 import './App.css'
 import './custom.css'
@@ -145,6 +146,7 @@ function AppContent() {
       <ClickSparkles />
       <ClickSounds />
       <ScrollProgress />
+      {!splashVisible && <PhotoboothButton />}
       {!splashVisible && <DaisyMusic />}
       <Navigation />
       <div className="app transition-colors duration-300" style={{ backgroundColor: isDarkMode ? '#4E3945' : undefined }}>

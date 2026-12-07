@@ -5,6 +5,8 @@ import { useDarkMode } from '../../contexts/DarkModeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { play } from '../../data/content';
 import { icons3d } from '../../assets/icons3d';
+import { ArrowUpRight } from 'lucide-react';
+import fancysnapPreview from '../../assets/fancysnap-preview.webp';
 
 /* ------------------------------------------------------------------ */
 /* 1. Loves me, loves me not: pull the petals, the last one says yes   */
@@ -205,6 +207,31 @@ const WaterTheChart = () => {
   );
 };
 
+/** Peek at FancySnap, the photobooth I built: its start screen plus a button that opens it. */
+const PhotoboothPeek = () => {
+  const { t } = useLanguage();
+  const pb = play.photobooth;
+  return (
+    <div className="play-card snap-card" data-reveal="up" style={{ ['--i' as string]: 1 }}>
+      <a className="snap-preview" href={pb.url} target="_blank" rel="noopener noreferrer" aria-label={t(pb.cta)}>
+        <span className="snap-window-bar" aria-hidden="true"><i /><i /><i /><b>fancysnap.me</b></span>
+        <img src={fancysnapPreview} alt={t(pb.previewAlt)} loading="lazy" width={900} height={734} />
+      </a>
+      <div className="snap-text">
+        <p className="play-kicker">{t(pb.kicker)}</p>
+        <h3 className="play-title">
+          <img src={icons3d.camera} alt="" className="snap-title-icon" />
+          {t(pb.title)}
+        </h3>
+        <p className="snap-desc">{t(pb.desc)}</p>
+        <a className="play-btn snap-btn" href={pb.url} target="_blank" rel="noopener noreferrer">
+          {t(pb.cta)} <ArrowUpRight size={16} />
+        </a>
+      </div>
+    </div>
+  );
+};
+
 const PlayCorner = () => {
   const { isDarkMode } = useDarkMode();
   const { t } = useLanguage();
@@ -216,6 +243,9 @@ const PlayCorner = () => {
         <p className="play-intro" data-reveal="up">{t(play.subtitle)}</p>
         <div className="play-grid play-grid-single">
           <DaisyPetals />
+        </div>
+        <div className="play-grid play-grid-single play-grid-snap">
+          <PhotoboothPeek />
         </div>
       </div>
     </section>
