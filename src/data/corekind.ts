@@ -53,6 +53,10 @@ export const corekind = {
     { value: '4', label: { en: 'in ideation', id: 'tahap ideasi' } as L },
   ],
   visit: { en: 'Visit corekind.io', id: 'Kunjungi corekind.io' } as L,
+  exploreHint: {
+    en: 'Hover or tap a logo to meet each project ✦',
+    id: 'Sorot atau ketuk logonya untuk kenalan sama tiap proyek ✦',
+  } as L,
   productsTitle: { en: 'Six projects, one mission', id: 'Enam proyek, satu misi' } as L,
   productsNote: {
     en: 'Two are already running, the rest are in ideation.',

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import SectionTitle from '../fx/SectionTitle';
 import DraggableDaisy from '../fx/DraggableDaisy';
 import { ArrowUpRight, Mail } from 'lucide-react';
@@ -20,6 +21,8 @@ const CoreKind = () => {
   const themeColors = useThemeColors();
   const { t } = useLanguage();
   const ck = corekind;
+  const [active, setActive] = useState<number | null>(null);
+  const current = active !== null ? ck.products[active] : null;
 
   return (
     <section
@@ -62,61 +65,51 @@ const CoreKind = () => {
               </a>
             </div>
 
-            {/* Logo with the six projects orbiting around it */}
-            <div className="ck-orbit-wrap" aria-hidden="true">
-              <div className="ck-orbit-ring" />
-              <div className="ck-orbit">
-                {ck.products.map((p, i) => (
-                  <span key={p.name} className="ck-chip" style={{ ['--a' as string]: `${i * 60}deg` }}>
-                    <img src={p.logo} alt="" className={p.wide ? 'is-wide' : ''} />
-                  </span>
-                ))}
+            {/* Logo with the six projects orbiting around it: hover or tap a logo to read about it */}
+            <div className="ck-explore">
+              <div className="ck-orbit-wrap">
+                <div className="ck-orbit-ring" aria-hidden="true" />
+                <div className="ck-orbit">
+                  {ck.products.map((p, i) => (
+                    <span key={p.name} className="ck-chip" style={{ ['--a' as string]: `${i * 60}deg` }}>
+                      <button
+                        type="button"
+                        className={`ck-chip-btn ${active === i ? 'is-active' : ''}`}
+                        onMouseEnter={() => setActive(i)}
+                        onFocus={() => setActive(i)}
+                        onClick={() => setActive(i)}
+                        aria-label={p.name}
+                        aria-pressed={active === i}
+                      >
+                        <img src={p.logo} alt="" className={p.wide ? 'is-wide' : ''} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                <img src={ck.logo} alt="CoreKind" className="ck-core" />
               </div>
-              <img src={ck.logo} alt="" className="ck-core" />
-            </div>
-          </div>
 
-          {/* Products */}
-          <div className="ck-block">
-            <div className="ck-block-head">
-              <h4>{t(ck.productsTitle)}</h4>
-              <p>{t(ck.productsNote)}</p>
-            </div>
-            <div className="ck-products">
-              {ck.products.map((p, i) => {
-                const inner = (
-                  <>
-                    <span className={`ck-logo ${p.wide ? 'is-wide' : ''}`}>
-                      <img src={p.logo} alt={`${p.name} logo`} loading="lazy" />
-                    </span>
-                    <span className="ck-product-body">
-                      <span className="ck-product-top">
-                        <span className="ck-product-name">{p.name}</span>
-                        <span className={`ck-status ck-status-${p.status}`}>
-                          <span className="ck-dot" />
-                          {t(ck.statusLabel[p.status])}
-                        </span>
+              <div className="ck-info" aria-live="polite">
+                {current ? (
+                  <div key={current.name} className="ck-info-card">
+                    <span className="ck-product-top">
+                      <span className="ck-product-name">{current.name}</span>
+                      <span className={`ck-status ck-status-${current.status}`}>
+                        <span className="ck-dot" />
+                        {t(ck.statusLabel[current.status])}
                       </span>
-                      <span className="ck-product-desc">{t(p.desc)}</span>
-                      {p.url && (
-                        <span className="ck-product-link">
-                          {p.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} <ArrowUpRight size={14} />
-                        </span>
-                      )}
                     </span>
-                  </>
-                );
-                return p.url ? (
-                  <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer" className="ck-product is-link"
-                    data-reveal="up" style={{ ['--i' as string]: i }}>
-                    {inner}
-                  </a>
-                ) : (
-                  <div key={p.name} className="ck-product" data-reveal="up" style={{ ['--i' as string]: i }}>
-                    {inner}
+                    <span className="ck-product-desc">{t(current.desc)}</span>
+                    {current.url && (
+                      <a className="ck-product-link" href={current.url} target="_blank" rel="noopener noreferrer">
+                        {current.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} <ArrowUpRight size={14} />
+                      </a>
+                    )}
                   </div>
-                );
-              })}
+                ) : (
+                  <p className="ck-info-hint">{t(ck.exploreHint)}</p>
+                )}
+              </div>
             </div>
           </div>
 
