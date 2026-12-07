@@ -28,7 +28,7 @@
   .mobile-menu-btn { display: block !important; min-width: 44px; min-height: 44px; }
   .mobile-menu { display: flex; }
 }
-@media (min-width: 1101px) {
+@media (min-width: 1241px) {
   .mobile-menu { display: none !important; }
 }
 .signature-name { font-size: 2.1rem; }
@@ -1638,3 +1638,18 @@ img.hero-photo-heart { width: 50px; height: 50px; }
 @media (max-width: 767px) { .ck-orbit-wrap { --chip:42px; } .ck-chip img { border-radius:12px; } }
 .ck-orbit-wrap { --chip:56px; }
 @media (max-width: 767px) { .ck-orbit-wrap { --chip:46px; } }
+/* 8 nav tabs (CoreKind added): tighten the bar on laptop widths so it all fits */
+@media (min-width: 0px) {
+  .nav-container { padding: 0 1.25rem; }
+  .nav-tabs { gap: 0.1rem; }
+  .nav-tab { padding: 0.55rem 0.5rem; font-size: 0.9rem; }
+  .signature-name { font-size: 1.8rem; }
+}
+@media (max-width: 1240px) {
+  .desktop-nav { display: none !important; }
+  .mobile-menu-btn { display: block !important; min-width: 44px; min-height: 44px; }
+  .mobile-menu { display: flex; }
+}
+@media (min-width: 1241px) { .mobile-menu { display: none !important; } .mobile-menu-btn { display: none !important; } }
+.nav-container { max-width: 1320px; gap: 1.25rem; }
+@media (max-width: 1400px) { .signature-name { font-size: 1.6rem; } }

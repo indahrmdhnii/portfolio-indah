@@ -22,6 +22,7 @@ const Navigation = () => {
 
   const tabs = useMemo(() => [
     { id: 'about', label: t(ui.nav.about) },
+    { id: 'corekind', label: 'CoreKind' },
     { id: 'projects', label: t(ui.nav.projects) },
     { id: 'experience', label: t(ui.nav.experience) },
     { id: 'skills', label: t(ui.nav.skills) },
