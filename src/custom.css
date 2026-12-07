@@ -1460,3 +1460,9 @@ img.hero-photo-heart { width: 50px; height: 50px; }
 .bubble-envelope { display: inline-block; width: 30px; height: 30px; margin-left: 4px; vertical-align: -8px; filter: drop-shadow(0 2px 3px rgba(80, 30, 45, 0.25)); }
 /* Single column: the mascot's extra top space must not push the card into the next one */
 @media (max-width: 767px) { .has-mascot.h-full { height: auto; } }
+
+/* Click-sound on/off, next to the light/dark toggle */
+.sound-toggle, .sound-toggle:focus { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: none; padding: 0; cursor: pointer; border-radius: 999px; outline: none; transition: transform 0.25s cubic-bezier(0.34, 1.6, 0.64, 1); }
+.sound-toggle:hover { transform: scale(1.1) rotate(-6deg); }
+.sound-toggle:active { transform: scale(0.92); }
+.sound-toggle:focus-visible { box-shadow: 0 0 0 2px #C2607A; }

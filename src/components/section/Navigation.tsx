@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import DarkModeToggle from '../DarkModeToggle';
+import SoundToggle from '../SoundToggle';
 import LanguageToggle from '../LanguageToggle';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { profile, ui } from '../../data/content';
@@ -183,6 +184,7 @@ const Navigation = () => {
               checked={isDarkMode}
               onChange={toggleDarkMode}
             />
+            <SoundToggle isDarkMode={isDarkMode} />
           </div>
         </div>
 
@@ -343,6 +345,7 @@ const Navigation = () => {
             checked={isDarkMode}
             onChange={toggleDarkMode}
           />
+          <SoundToggle isDarkMode={isDarkMode} />
         </div>
       </div>
     </nav>

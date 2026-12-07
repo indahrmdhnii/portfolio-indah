@@ -10,6 +10,7 @@ import { divider } from './assets'
 import SplashScreen from './components/SplashScreen'
 import RevealObserver from './components/fx/RevealObserver'
 import ClickSparkles from './components/fx/ClickSparkles'
+import ClickSounds from './components/fx/ClickSounds'
 import ScrollProgress from './components/fx/ScrollProgress'
 import Highlights from './components/section/Highlights'
 import DaisyMusic from './components/fx/DaisyMusic'
@@ -138,6 +139,7 @@ function AppContent() {
       {splashVisible && <SplashScreen onDone={handleSplashDone} />}
       <RevealObserver />
       <ClickSparkles />
+      <ClickSounds />
       <ScrollProgress />
       {!splashVisible && <DaisyMusic />}
       <Navigation />
