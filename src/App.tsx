@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Routes, Route } from 'react-router-dom'
 import { DarkModeProvider, useDarkMode } from './contexts/DarkModeContext'
 import { LanguageProvider } from './contexts/LanguageContext'
@@ -14,6 +15,7 @@ import ClickSounds from './components/fx/ClickSounds'
 import ScrollProgress from './components/fx/ScrollProgress'
 import Highlights from './components/section/Highlights'
 import DaisyMusic from './components/fx/DaisyMusic'
+import IntroOverlay from './components/IntroOverlay'
 import PhotoboothButton from './components/fx/PhotoboothButton'
 import { SplashContext } from './contexts/SplashContext'
 import './App.css'
@@ -115,10 +117,12 @@ function HomePage() {
   )
 }
 
-// Show the splash once per browser visit, and never to people who prefer reduced motion
-const shouldShowSplash = () => {
+// The opening animation plays once per browser visit (not for people who prefer reduced motion,
+// and not when they arrive from the animation's own "enter" link)
+const shouldShowIntro = () => {
   try {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+    if (new URLSearchParams(window.location.search).has('entered')) return false;
     if (sessionStorage.getItem('splashSeen') === '1') return false;
   } catch {
     /* storage unavailable: just show it */
@@ -126,28 +130,55 @@ const shouldShowSplash = () => {
   return true;
 };
 
+// The "analyzing the data…" splash now plays on the way to the Contact page, once per visit
+const contactSplashSeen = () => {
+  try {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return true;
+    return sessionStorage.getItem('contactSplashSeen') === '1';
+  } catch {
+    return false;
+  }
+};
+
 function AppContent() {
   const { isDarkMode } = useDarkMode();
-  const [splashVisible, setSplashVisible] = useState(shouldShowSplash);
+  const location = useLocation();
+  const [introVisible, setIntroVisible] = useState(shouldShowIntro);
+  const [contactSplash, setContactSplash] = useState(false);
 
-  const handleSplashDone = () => {
+  const handleIntroDone = () => {
     try {
       sessionStorage.setItem('splashSeen', '1');
     } catch {
       /* storage unavailable */
     }
-    setSplashVisible(false);
+    setIntroVisible(false);
   };
 
+  useEffect(() => {
+    if (location.pathname === '/contact' && !introVisible && !contactSplashSeen()) setContactSplash(true);
+  }, [location.pathname, introVisible]);
+
+  const handleContactSplashDone = () => {
+    try {
+      sessionStorage.setItem('contactSplashSeen', '1');
+    } catch {
+      /* storage unavailable */
+    }
+    setContactSplash(false);
+  };
+
+
   return (
-    <SplashContext.Provider value={!splashVisible}>
-      {splashVisible && <SplashScreen onDone={handleSplashDone} />}
+    <SplashContext.Provider value={!introVisible}>
+      {introVisible && <IntroOverlay onDone={handleIntroDone} />}
+      {contactSplash && <SplashScreen onDone={handleContactSplashDone} />}
       <RevealObserver />
       <ClickSparkles />
       <ClickSounds />
       <ScrollProgress />
-      {!splashVisible && <PhotoboothButton />}
-      {!splashVisible && <DaisyMusic />}
+      {!introVisible && <PhotoboothButton />}
+      {!introVisible && <DaisyMusic />}
       <Navigation />
       <div className="app transition-colors duration-300" style={{ backgroundColor: isDarkMode ? '#4E3945' : undefined }}>
         <a

@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peek-a-Bloom</title>
+<meta name="claude:search" content="Peek-a-Bloom is an illustrated scrolling animation with almost no text. A cute white cat with big glossy aqua eyes and a pink ribbon peeks over a mossy brick wall, rises into a painterly wildflower meadow, then runs through a flower garden below the mountains as you scroll, and finally naps curled up in the grass. A wordless, scroll-driven animated intro for a portfolio, pastel and hand-drawn, with soap bubbles and butterflies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&display=swap" rel="stylesheet">
+<style>
+/* VOICE   occasion: a hushed, tender picture-book
+   IDEA    a wordless picture-book intro; every scroll turns a painted page
+   PICTURE a chibi girl peeking over a mossy wall, rising into a meadow, running through daisies
+   COLOUR  blush + sage fields on cream paper, sea-glass turquoise sky, daisy-yellow accent
+   TYPE    Caveat script headings + soft Fraunces body
+   LAYOUT  full-bleed sticky stage, no text: girl centre stage over the wall, sky left open for butterflies */
+
+/* ---------- 1. Tokens ---------- */
+:root{
+  color-scheme:light;
+  --blush:#F4D9D6; --rose:#E8A9B0; --rose-ink:#9c4656; --sage:#B8C9B0; --leaf:#7E9479; --leaf-ink:#4c5f47;
+  --paper:#F7F1E6; --sky:#9FD3D0; --yellow:#F2C94C; --ink:#2B2B2B; --soft-ink:#5d4b47;
+  --script:"Caveat","Homemade Apple",cursive;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --ease:cubic-bezier(.45,.05,.25,1);
+  --wallH:30vh;
+  --gw:clamp(280px,min(64vw,50vh),560px);   /* girl width; her height is 1.4x */
+}
+@supports (height:1svh){:root{--wallH:30svh;--gw:clamp(280px,min(64vw,50svh),560px)}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--serif);font-variation-settings:"SOFT" 100;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+a{color:var(--rose-ink)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--rose-ink);outline-offset:3px;border-radius:8px}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+html.has-cursor,html.has-cursor *{cursor:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- 3. The sticky story stage ---------- */
+#story{position:relative;height:600vh}
+@media(max-width:600px){#story{height:520vh}}
+/* lvh: the stage stays as tall as the screen even when a phone's address bar hides mid-scroll,
+   so no strip of page background ever shows under it */
+.stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#e6e6d6}
+.layer{position:absolute;inset:0}
+.sky-meadow{background:linear-gradient(180deg,#e4e9dc,#efe1d6 55%,#c9cfb4)}
+.meadow{position:absolute;left:-4%;right:-4%;will-change:transform}
+.meadow canvas,.meadow img{display:block;width:100%;height:100%;object-fit:cover}
+.m1{top:-6%;height:112%;z-index:1}
+.veil{z-index:2;background:radial-gradient(ellipse at 50% 28%,rgba(247,241,230,.62),rgba(244,217,214,.72) 70%)}
+.m2{bottom:-8%;height:78%;z-index:3}
+.m3{bottom:-12%;height:66%;z-index:4}
+.m4{bottom:-14%;height:50%;z-index:8}   /* deep enough that its parallax drift never lifts its edge into view */
+
+/* daisy field (chapter 3) */
+.daisy{z-index:5;opacity:0}
+/* end of the story: the view tilts up to a soft sky that matches the top of the nap scene */
+.dusk{z-index:11;opacity:0;pointer-events:none;background:#f7f1e6}
+.dsky{position:absolute;inset:0;background:linear-gradient(180deg,#86bfd8 0%,#a6d2df 18%,#cbe6e6 34%,#e9f2ea 44%)}
+@keyframes drift{to{transform:translateX(9vw)}}
+.drow{position:absolute;left:-3%;right:-3%;bottom:0;will-change:transform}
+.drow canvas,.drow img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.drow.far{height:58%}
+/* mountains sit on the field's horizon and move with it */
+.dmtn{position:absolute;left:0;right:0;bottom:calc(100% - 2px);height:44%}
+.dclouds{position:absolute;left:-12%;width:124%;top:0;height:46%;animation:drift 90s linear infinite alternate}
+.dclouds canvas{display:block;width:100%;height:100%}
+.drow.mid{height:46%}
+.drow.front{height:22%;z-index:9;opacity:0}
+@media(max-width:600px){.drow.front{height:15%}.runner{bottom:5%}}
+.drow.mid canvas,.drow.front canvas{transform-origin:50% 100%;animation:sway 8s var(--ease) infinite alternate}
+.drow.front canvas{animation-duration:10s;animation-delay:-3s}
+@keyframes sway{from{transform:skewX(-1deg)}to{transform:skewX(1.2deg)}}
+
+/* the girl: two stacked SVGs share a box, the wall sits between them */
+.girlbox{position:absolute;left:50%;width:var(--gw);margin-left:calc(var(--gw) / -2);aspect-ratio:400/560;bottom:calc(var(--wallH) - var(--gw) * .535);will-change:transform}
+.girlbox svg,.girlbox img{display:block;width:100%;height:100%;overflow:visible}
+.girl{z-index:6}
+.hands{z-index:12;pointer-events:none}
+.lid{opacity:0}
+@media(prefers-reduced-motion:reduce){.cue .chev{animation:none}}
+.runner{position:absolute;left:0;bottom:7.5%;width:clamp(170px,19vw,260px);aspect-ratio:220/260;z-index:7;opacity:0;will-change:transform}
+.runner svg{width:100%;height:100%;display:block;overflow:visible}
+.runner .legA,.runner .legB,.runner .armA,.runner .armB{transform-box:fill-box;transform-origin:50% 0}
+.runner.go .legA{animation:swing .5s ease-in-out infinite alternate}
+.runner.go .legB{animation:swing .5s ease-in-out infinite alternate-reverse}
+.runner.go .armA{animation:swing2 .5s ease-in-out infinite alternate-reverse}
+.runner.go .armB{animation:swing2 .5s ease-in-out infinite alternate}
+.runner.go .runbody{animation:bob .25s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+@keyframes swing2{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes bob{to{transform:translateY(-5px)}}
+#petals{position:absolute;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
+
+/* the mossy wall */
+.wall{position:absolute;left:0;right:0;bottom:0;height:var(--wallH);z-index:11;background-color:#dccab5;background-size:170px auto;will-change:transform}
+.wall::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(90,70,50,.2),rgba(90,70,50,0) 14%,rgba(90,70,50,0) 62%,rgba(70,60,40,.22))}
+.coping{position:absolute;left:0;right:0;top:-8px;height:22px;background:linear-gradient(#f1e6d7,#d6c3ad);border-radius:9px 9px 3px 3px;box-shadow:0 4px 7px rgba(80,60,40,.18)}
+.moss{position:absolute;left:0;top:-34px;width:100%;height:60px;overflow:visible;z-index:1}
+.vine{position:absolute;top:6px;height:72%;width:auto;aspect-ratio:60/300;z-index:1}
+.tulips{position:absolute;bottom:0;height:calc(var(--wallH) + 15vh);width:clamp(170px,26vw,380px);z-index:2}
+.tulips svg{width:100%;height:100%;display:block;overflow:visible}
+.tulips.r{right:0;transform:scaleX(-1)}
+.tulips.l{left:0}
+.kitten-peek{position:absolute;right:13%;bottom:calc(100% - 14px);width:clamp(72px,9vw,128px);z-index:3}
+/* scroll hint: a little mouse with a rolling wheel, a handwritten "scroll" and falling chevrons */
+.cue{position:absolute;left:50%;bottom:9%;translate:-50% 0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fffaf2;filter:drop-shadow(0 1px 2px rgba(90,60,40,.45))}
+.cue svg{display:block;fill:none;stroke:currentColor;stroke-width:2.2}
+.cue .mouse{width:26px}
+.cue b{font:700 clamp(22px,2.4vw,30px)/1 var(--script);letter-spacing:.02em}
+.cue .chev{width:18px;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;animation:chev 1.8s var(--ease) infinite}
+.cue .chev path:nth-child(2){opacity:.55}
+@keyframes chev{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(5px);opacity:1}}
+.cue .dot{fill:#fffaf2;stroke:none;animation:wheel 2.4s var(--ease) infinite}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{transform:translateY(0);opacity:0}}
+@media(max-width:600px){.kitten-peek{right:5%}.vine.v2,.vine.v3{display:none}}
+
+/* hero decorations: corner vines, dove, butterflies */
+.hero-deco{position:absolute;inset:0;z-index:12;pointer-events:none}
+.vine-c{position:absolute;top:0;width:clamp(140px,22vw,300px)}
+.vine-c.r{right:0;transform:scaleX(-1)}
+.vine-c.l{left:0}
+.hero-txt{position:absolute;inset:0;z-index:13;pointer-events:none}
+.dove{position:absolute;left:58%;top:13%;width:clamp(90px,11vw,160px);animation:float 4s ease-in-out infinite alternate}
+.dove .dwing{transform-box:fill-box;transform-origin:20% 100%;animation:wing 1.6s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-8px) rotate(-3deg)}}
+@keyframes wing{to{transform:rotate(-14deg)}}
+.bf{position:absolute;width:clamp(38px,4.6vw,62px)}
+.bf svg{width:100%;display:block;overflow:visible}
+.bf.a{left:22%;top:26%;rotate:-18deg}
+.bf.b{right:20%;top:40%;rotate:22deg;width:clamp(30px,3.4vw,46px)}
+@media(max-width:600px){.dove{left:56%;top:11%}.bf.a{left:10%;top:22%}.bf.b{right:8%;top:32%}}
+.wl,.wr{transform-box:fill-box;animation:flap .55s ease-in-out infinite alternate}
+.wl{transform-origin:100% 50%}
+.wr{transform-origin:0 50%}
+@keyframes flap{to{transform:scaleX(.32)}}
+
+/* ---------- 5. Footer: the nap ---------- */
+/* no background of its own: .nap paints it, with a faded top, so no edge shows as it slides in */
+footer{position:relative}
+.nap{position:relative;z-index:20;margin-top:-50vh;margin-top:-50svh;-webkit-mask-image:linear-gradient(180deg,transparent,#000 24%);mask-image:linear-gradient(180deg,transparent,#000 24%);height:100vh;height:100svh;overflow:hidden;background:linear-gradient(180deg,#f7f1e6 0%,#f4e0da 46%,#e6e2cf 100%)}
+.napfield{position:absolute;left:0;right:0;bottom:0;height:62%}
+.napfield canvas,.napfield img{display:block;width:100%;height:100%;object-fit:cover}
+.napwrap{position:absolute;left:50%;bottom:4%;width:min(1100px,104vw);aspect-ratio:900/340;translate:-50% 0}
+.sleeper{position:absolute;left:21%;bottom:4%;width:58%}
+.kit{position:absolute;left:61%;bottom:9%;width:28%}
+.sleeper svg,.kit svg,.sleeper img,.kit img{display:block;width:100%;overflow:visible}
+/* front grass: full width, its base tucked below the section edge so no line shows */
+.napfront{position:absolute;left:0;right:0;bottom:-4%;height:clamp(120px,19%,200px);z-index:2}
+.napfront svg{width:100%;height:100%;display:block;overflow:visible}
+.zzz{position:absolute;left:40%;top:-12%;width:20%;height:40%}
+.zzz span{position:absolute;left:0;bottom:0;font:700 clamp(22px,3vw,40px)/1 var(--script);color:var(--rose-ink);opacity:0;animation:zz 4.8s ease-in-out infinite}
+.zzz span:nth-child(2){animation-delay:1.6s;font-size:clamp(18px,2.4vw,32px)}
+.zzz span:nth-child(3){animation-delay:3.2s;font-size:clamp(15px,2vw,26px)}
+.zzz.k{left:76%;top:8%;width:12%}
+@keyframes zz{0%{opacity:0;transform:translate(0,10px) scale(.6)}25%{opacity:.9}100%{opacity:0;transform:translate(34px,-80px) scale(1.15)}}
+@media(max-width:600px){.napwrap{width:150vw;left:58%;bottom:18%}.napfront{height:34%}}
+
+/* ---------- 6. Ambient layers ---------- */
+#bubbles,#flutter{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#flutter{z-index:39}
+#bubbles{z-index:40}
+.bubble{position:absolute;left:0;top:0;padding:0;border:0;border-radius:50%;pointer-events:auto;will-change:transform;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 5%,rgba(255,255,255,0) 13%),radial-gradient(circle at 68% 74%,rgba(255,255,255,.55) 0 3%,rgba(255,255,255,0) 9%),radial-gradient(circle at 50% 50%,rgba(255,255,255,.06) 55%,rgba(159,211,208,.35) 66%,rgba(232,169,176,.45) 74%,rgba(242,201,76,.3) 80%,rgba(255,255,255,.7) 88%,rgba(255,255,255,0) 90%);
+  box-shadow:inset 0 0 10px rgba(255,255,255,.55)}
+.bubble.still{position:absolute}
+.flyer{position:absolute;left:0;top:0;width:46px}
+.flyer svg{width:100%;display:block;overflow:visible}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+#grain{position:fixed;inset:0;pointer-events:none;z-index:85}
+#cursor{position:fixed;left:0;top:0;width:36px;margin:-15px 0 0 -18px;pointer-events:none;z-index:100;display:none;opacity:0;transition:opacity .4s}
+html.has-cursor #cursor{display:block}
+#cursor .cb{transition:scale .4s var(--ease)}
+#cursor.big .cb{scale:1.4}
+#cursor svg{width:100%;display:block;overflow:visible}
+.no-gsap #story{height:100vh}
+.no-gsap #runner{display:none}
+.no-gsap .nap{margin-top:0;-webkit-mask-image:none;mask-image:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---- added: "enter the portfolio" button on the last (nap) scene ---- */
+.enter{position:absolute;left:50%;top:22%;translate:-50% 0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.enter p{margin:0;font:700 clamp(24px,3.4vw,40px)/1.1 var(--script);color:var(--rose-ink)}
+.enter-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:999px;border:2px solid #fff;background:linear-gradient(135deg,#EEB8BE,#C2607A);color:#fff;font:600 clamp(16px,1.5vw,19px)/1 var(--serif);text-decoration:none;box-shadow:0 0 0 1px rgba(194,96,122,.35),0 14px 30px -12px rgba(156,70,86,.65);transition:transform .35s var(--ease,cubic-bezier(.34,1.6,.64,1)),box-shadow .3s;animation:enterPulse 2.4s ease-in-out infinite}
+.enter-btn:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 0 0 1px rgba(194,96,122,.35),0 20px 36px -12px rgba(156,70,86,.7)}
+.enter-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.enter-btn svg{width:18px;height:18px}
+@keyframes enterPulse{0%,100%{box-shadow:0 0 0 1px rgba(194,96,122,.35),0 14px 30px -12px rgba(156,70,86,.65)}50%{box-shadow:0 0 0 8px rgba(238,184,190,.35),0 14px 30px -12px rgba(156,70,86,.65)}}
+@media(max-width:600px){.enter{top:16%;width:90%}}
+@media(prefers-reduced-motion:reduce){.enter-btn{animation:none}}
+</style>
+</head>
+<body>
+<a id="top"></a>
+
+<!-- Shared gradients and symbols for every inline SVG on the page -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="gSkin" cx="50%" cy="45%" r="62%"><stop offset="0" stop-color="#FCE7D9"/><stop offset="1" stop-color="#F3CCB7"/></radialGradient>
+    <linearGradient id="gHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f382c"/><stop offset="1" stop-color="#2e2119"/></linearGradient>
+    <radialGradient id="gIris" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#4b4b4b"/><stop offset=".55" stop-color="#2B2B2B"/><stop offset="1" stop-color="#111"/></radialGradient>
+    <radialGradient id="gBlush"><stop offset="0" stop-color="#EE97A4" stop-opacity=".8"/><stop offset="1" stop-color="#EE97A4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gDress" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEB8BE"/><stop offset="1" stop-color="#DD96A0"/></linearGradient>
+    <radialGradient id="gDzC" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#f9de6a"/><stop offset=".55" stop-color="#ecbb2c"/><stop offset="1" stop-color="#c98d16"/></radialGradient>
+    <linearGradient id="gDzP" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e6e8dc"/><stop offset=".3" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f5ee"/></linearGradient>
+    <linearGradient id="gDzB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#cfd2c4"/><stop offset=".4" stop-color="#e9eae2"/><stop offset="1" stop-color="#efeee7"/></linearGradient>
+    <radialGradient id="gWingP" cx="20%" cy="50%" r="90%"><stop offset="0" stop-color="#FBE3E6"/><stop offset="1" stop-color="#E8A9B0"/></radialGradient>
+    <radialGradient id="gWingW" cx="20%" cy="50%" r="90%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eee0dc"/></radialGradient>
+    <linearGradient id="gAqua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdeef0"/><stop offset="1" stop-color="#86c9d1"/></linearGradient>
+    <linearGradient id="gSkyA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD3D0"/><stop offset="1" stop-color="#e2f2ec"/></linearGradient>
+    <linearGradient id="gWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4D9D6"/><stop offset="1" stop-color="#eef0e2"/></linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#B8C9B0"/><circle cx="5" cy="5" r="2.4" fill="#fff" opacity=".55"/><circle cx="16" cy="16" r="2.4" fill="#fff" opacity=".55"/></pattern>
+    <clipPath id="cCatEye"><ellipse rx="39" ry="41"/></clipPath>
+    <radialGradient id="gFur" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#fbf8f7"/><stop offset="1" stop-color="#efe7e6"/></radialGradient>
+    <radialGradient id="gCatIris" cx="50%" cy="75%" r="75%"><stop offset="0" stop-color="#4a4245"/><stop offset=".5" stop-color="#1e1a1c"/><stop offset="1" stop-color="#0d0b0c"/></radialGradient>
+    <linearGradient id="gEar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3b6c0"/><stop offset="1" stop-color="#fadde1"/></linearGradient>
+    <linearGradient id="gHairB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34302e"/><stop offset="1" stop-color="#1c1a19"/></linearGradient>
+    <pattern id="polka" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fbf8f2"/><circle cx="4" cy="4" r="1.6" fill="#2b2b2b"/><circle cx="12" cy="12" r="1.6" fill="#2b2b2b"/></pattern>
+    <symbol id="dz" viewBox="-50 -50 100 100"></symbol>
+  </defs>
+</svg>
+
+
+<main>
+<!-- ================= STORY: one sticky stage, scenes animated by scroll ================= -->
+<section id="story" aria-label="A white cat with a pink ribbon peeks over a garden wall, rises into a wildflower meadow and runs through a flower garden">
+  <div class="stage" id="stage">
+    <div class="layer sky-meadow"></div>
+    <!-- Meadow layers: painted on canvas now; set ASSETS.meadow1..4 to use your PNGs -->
+    <div class="meadow m1" data-asset="meadow1"><canvas></canvas></div>
+    <div class="layer veil" id="veil"></div>
+    <div class="meadow m2" data-asset="meadow2"><canvas></canvas></div>
+    <div class="meadow m3" data-asset="meadow3"><canvas></canvas></div>
+
+    <div class="layer daisy" id="daisy" data-asset="daisy">
+      <div class="dsky"></div>
+      <div class="dclouds" id="dClouds"><canvas></canvas></div>
+      <div class="drow far" id="dFar"><canvas></canvas><div class="dmtn" id="dMtn"><canvas></canvas></div></div>
+      <div class="drow mid" id="dMid"><canvas></canvas></div>
+    </div>
+    <div class="layer dusk" id="dusk" aria-hidden="true"></div>
+
+    <div class="girlbox girl" id="girl" data-asset="hero"></div>
+    <div class="runner" id="runner" data-asset="runner"></div>
+    <div class="meadow m4" data-asset="meadow4"><canvas></canvas></div>
+    <div class="drow front" id="dfront"><canvas></canvas></div>
+    <canvas id="petals"></canvas>
+
+    <div class="wall" id="wall" data-asset="wall">
+      <div class="coping"></div>
+      <div id="wallBits"></div>
+      <div class="cue" aria-hidden="true"><svg class="mouse" viewBox="0 0 24 38"><rect x="2" y="2" width="20" height="32" rx="10"/><circle class="dot" cx="12" cy="11" r="2.8"/></svg>
+        <b>scroll</b><svg class="chev" viewBox="0 0 20 22"><path d="M3 3l7 7l7 -7"/><path d="M3 12l7 7l7 -7"/></svg></div>
+    </div>
+    <div class="girlbox hands" id="hands" data-asset="hands"></div>
+
+    <div class="hero-deco" id="heroDeco"></div>
+    <div class="hero-txt" id="heroTxt">
+      <h1 class="sr">Peek-a-Bloom</h1>
+      <div class="dove" id="dove"></div>
+      <div class="bf a" id="bfA"></div>
+      <div class="bf b" id="bfB"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= LAST SCENE: she naps with the kitten ================= -->
+<footer id="hello" aria-label="The white cat naps curled up in the grass">
+  <div class="nap">
+    <div class="napfield" data-asset="meadowFoot"><canvas></canvas></div>
+    <div class="napwrap">
+      <div class="sleeper" data-asset="sleeper" id="sleeper"></div>
+      <div class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></div>
+    </div>
+    <div class="napfront" id="napFront"></div>
+    <div class="enter">
+      <p id="enterNote">shh... she's napping. come on in ♡</p>
+      <a class="enter-btn" id="enterBtn" href="../?entered=1">
+        <span id="enterLabel">Enter my portfolio</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+  </div>
+</footer>
+
+<div id="flutter" aria-hidden="true"></div>
+<div id="bubbles" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"><div class="cb"></div></div>
+
+<!-- =====================================================================
+     SCRIPT 1 — ART. Plain JavaScript, no libraries: draws every
+     illustration into the page so it shows before the libraries load.
+     ===================================================================== -->
+<script>
+{
+/* ---------------------------------------------------------------
+   SWAP IN YOUR OWN ILLUSTRATIONS
+   Put a file path next to any layer (files sit beside index.html),
+   e.g. hero:'hero.png'. That layer's drawing is then replaced by
+   your image. Transparent PNGs work best for hero, hands, runner,
+   kitten, sleeper and meadow2-4.
+   --------------------------------------------------------------- */
+const ASSETS = {
+  hero:'',        // girl peeking / standing (400x560 ratio). Eye tracking needs the drawn version.
+  hands:'',       // her little hands on the wall (same 400x560 box as hero)
+  wall:'',        // the whole brick wall strip
+  meadow1:'',     // farthest misty meadow (full scene)
+  meadow2:'',     // middle flowers (transparent top)
+  meadow3:'',     // near flowers (transparent top)
+  meadow4:'',     // foreground stems (transparent top)
+  daisy:'',       // daisy field scene behind the runner
+  runner:'',      // girl running (220x260 ratio)
+  kitten:'',      // kitten (peeking on the wall + napping in the footer)
+  sleeper:'',     // sleeping girl in the footer
+  meadowFoot:''   // footer meadow
+};
+
+const R = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOBILE = matchMedia('(max-width: 600px)').matches;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const f1 = n => Math.round(n * 10) / 10;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* seeded random: the same drawing every visit */
+function rng(seed){ let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+const pick = (a, r) => a[Math.floor(r() * a.length)];
+const circles = list => list.map(([x, y, c]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(c)}"/>`).join('');
+
+/* ---------- small shared shapes ---------- */
+function star(s){ const k = s * .18; return `M0 ${-s} Q${k} ${-k} ${s} 0 Q${k} ${k} 0 ${s} Q${-k} ${k} ${-s} 0 Q${-k} ${-k} 0 ${-s}Z`; }
+const HEART = 'M0 6C-10 -2 -10 -10 -4 -10C-1 -10 0 -7 0 -6C0 -7 1 -10 4 -10C10 -10 10 -2 0 6Z';
+function flower(cx, cy, r, petal, center, n = 5, rot = 0){
+  let s = '';
+  for (let i = 0; i < n; i++) s += `<ellipse cx="${f1(cx)}" cy="${f1(cy - r * .55)}" rx="${f1(r * .42)}" ry="${f1(r * .58)}" fill="${petal}" transform="rotate(${f1(rot + i * 360 / n)} ${f1(cx)} ${f1(cy)})"/>`;
+  return s + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r * .3)}" fill="${center}" stroke="none"/>`;
+}
+function doveG(){
+  return `<path d="M34 60C20 58 8 66 2 74C14 72 22 74 30 70Z" fill="#fff" stroke="#d9cfc6" stroke-width="1.5"/>
+  <path d="M30 60C45 45 80 42 98 50C108 46 116 46 122 52C116 54 112 58 108 60C96 74 60 78 30 60Z" fill="#fff" stroke="#d9cfc6" stroke-width="1.5"/>
+  <g class="dwing"><path d="M58 54C56 30 70 10 98 4C92 18 90 30 84 48Z" fill="#fff" stroke="#d9cfc6" stroke-width="1.5"/><path d="M66 46C68 32 76 20 88 14M72 48C76 36 82 28 90 24" fill="none" stroke="#e3dad2" stroke-width="1.4"/></g>
+  <circle cx="113" cy="51" r="1.8" fill="#2b2b2b"/><path d="M121 51l8 2l-8 3z" fill="#e6b980"/>
+  <g transform="translate(127 50) rotate(14)"><rect width="22" height="15" rx="2" fill="#fffaf2" stroke="#d9cbbb"/><path d="M0 1L11 8L22 1" fill="none" stroke="#d9cbbb"/><path d="${HEART}" transform="translate(11 9) scale(.32)" fill="#E8A9B0"/></g>`;
+}
+function butterfly(v){
+  const w = v === 'white', st = w ? '#cbb5b2' : '#c98a95', vn = w ? '#dccac7' : '#d99aa5', sp = w ? '#fff' : '#fff3f4', g = w ? 'gWingW' : 'gWingP';
+  const half = `<path d="M-2 -4C-16 -40 -50 -38 -45 -12C-41 1 -18 4 -2 2Z" fill="url(#${g})" stroke="${st}" stroke-width="1.3"/><path d="M-2 3C-22 4 -40 22 -26 33C-15 40 -4 24 -2 9Z" fill="url(#${g})" stroke="${st}" stroke-width="1.3"/><path d="M-4 -2C-14 -16 -26 -24 -38 -24M-4 0C-16 -6 -30 -8 -42 -10M-4 5C-14 10 -22 18 -26 28" fill="none" stroke="${vn}" stroke-width="1"/><circle cx="-38" cy="-18" r="2.4" fill="${sp}"/><circle cx="-30" cy="-28" r="1.8" fill="${sp}"/><circle cx="-24" cy="28" r="1.8" fill="${sp}"/>`;
+  return `<svg viewBox="-50 -42 100 84" aria-hidden="true"><g class="wl">${half}</g><g class="wr"><g transform="scale(-1 1)">${half}</g></g><ellipse cy="3" rx="2.6" ry="14" fill="#6b4f45"/><path d="M-1 -10C-4 -20 -9 -26 -13 -28M1 -10C4 -20 9 -26 13 -28" fill="none" stroke="#6b4f45" stroke-width="1.2" stroke-linecap="round"/><circle cx="-13" cy="-28" r="1.6" fill="#6b4f45"/><circle cx="13" cy="-28" r="1.6" fill="#6b4f45"/></svg>`;
+}
+/* ---------- the white cat ---------- */
+/* Drawn in a 400 x 560 box: a big round head (ears from y 66, chin at y 384) over a small sitting
+   body. The wall's top edge crosses her at y = 346 (just under her mouth), which is why .girlbox
+   uses "0.535" (1.4 x (1 - 346/560)) in its bottom rule. */
+const FUR = 'url(#gFur)', FUR_LINE = '#e4d8d4';
+/* a fluffy outline: an ellipse whose edge breaks into soft tufts that sweep downward on both sides;
+   cheek: true makes bigger ruffs at the cheeks */
+function fluff(cx, cy, rx, ry, n, amp, r, cheek){
+  const P = (t, k) => [cx + Math.cos(t) * rx * k, cy + Math.sin(t) * ry * k], dt = 6.2832 / n;
+  let d = '';
+  for (let i = 0; i < n; i++){
+    const t = i * dt, tm = t + dt / 2, sw = Math.cos(tm) >= 0 ? 1 : -1;
+    let a = amp * (.75 + r() * .5);
+    if (cheek) a *= 1 + 1.7 * (Math.exp(-((tm - .42) ** 2) / .05) + Math.exp(-((tm - 2.72) ** 2) / .05));
+    const p0 = P(t, 1), tip = P(tm + sw * dt * .35, 1 + a), c1 = P(tm - sw * dt * .2, 1 + a * .7), p1 = P(t + dt, 1), c2 = P(tm + sw * dt * .5, 1 + a * .2);
+    if (!i) d = `M${f1(p0[0])} ${f1(p0[1])}`;
+    d += sw > 0 ? `Q${f1(c1[0])} ${f1(c1[1])} ${f1(tip[0])} ${f1(tip[1])}Q${f1(c2[0])} ${f1(c2[1])} ${f1(p1[0])} ${f1(p1[1])}`
+                : `Q${f1(c2[0])} ${f1(c2[1])} ${f1(tip[0])} ${f1(tip[1])}Q${f1(c1[0])} ${f1(c1[1])} ${f1(p1[0])} ${f1(p1[1])}`;
+  }
+  return d + 'Z';
+}
+/* short fur strokes just inside an outline, for texture */
+function furStrokes(cx, cy, rx, ry, n, r, from = 0, to = 6.2832){
+  let d = '';
+  for (let i = 0; i < n; i++){ const t = from + r() * (to - from), k = .8 + r() * .14, x = cx + Math.cos(t) * rx * k, y = cy + Math.sin(t) * ry * k, sw = Math.cos(t) >= 0 ? 1 : -1, L = 8 + r() * 8;
+    d += `M${f1(x)} ${f1(y)}q${f1(sw * L * .2)} ${f1(L * .5)} ${f1(sw * L * .1 + Math.cos(t) * 3)} ${f1(L)}`; }
+  return `<path d="${d}" fill="none" stroke="#e6dcd9" stroke-width="2" stroke-linecap="round"/>`;
+}
+function catEye(cx, cy, side, idp = '', look = 0){
+  /* a big glossy black eye with sparkles; the sparkles drift toward the cursor. A soft dark upper
+     rim ends in three little lashes at the outer corner */
+  const out = side === 'L' ? ' transform="scale(-1 1)"' : '';
+  return `<g class="eye" transform="translate(${cx} ${cy})">
+    <ellipse rx="40" ry="42" fill="url(#gCatIris)"/>
+    <path d="M-28 20Q0 40 28 20Q0 32 -28 20Z" fill="#6d6467" opacity=".55"/>
+    <g clip-path="url(#cCatEye)"><g id="iris${side}${idp}"${look ? ` transform="translate(${look} 0)"` : ''}>
+      <ellipse cx="-12" cy="-14" rx="12" ry="11" fill="#fff"/><circle cx="12" cy="12" r="5" fill="#fff" opacity=".95"/>
+      <circle cx="-20" cy="10" r="2.4" fill="#fff" opacity=".8"/>
+      <path d="M14 -20l2 6l6 2l-6 2l-2 6l-2 -6l-6 -2l6 -2z" fill="#fff" opacity=".9"/></g></g>
+    <ellipse class="lid" rx="44" ry="46" fill="#fbf8f7"/>
+    <g fill="none" stroke="#1f1b1d" stroke-linecap="round"${out}>
+      <path d="M-41 -2A41 43 0 0 1 41 -4" stroke-width="5.5"/>
+      <path d="M36 -20q9 -6 12 -16M40 -11q11 -3 16 -12M41 -2q11 1 17 -6" stroke-width="3"/></g></g>`;
+}
+function catSleepEye(cx, cy, flip){
+  return `<g transform="translate(${cx} ${cy})${flip ? ' scale(-1 1)' : ''}" fill="none" stroke="#2b2628" stroke-linecap="round">
+    <path d="M-32 -2Q0 22 32 -2" stroke-width="5.5"/><path d="M30 -2q10 -2 14 -12M31 5q11 1 16 -5" stroke-width="3"/></g>`;
+}
+/* the ribbon at her neck: two loops, a knot and two tails, in dusty rose */
+function bow(x, y, s = 1, flutter = 0){
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-6 6C-12 30 -22 44 -30 58L-16 54L-10 64C-4 44 0 26 0 8Z" fill="#d98c99" transform="rotate(${flutter} 0 6)"/>
+    <path d="M6 6C12 30 22 44 30 58L16 54L10 64C4 44 0 26 0 8Z" fill="#cf7f8d" transform="rotate(${-flutter * .6} 0 6)"/>
+    <path d="M-4 0C-24 -26 -58 -24 -56 -2C-54 20 -22 18 -4 6Z" fill="#E8A9B0" stroke="#cf7f8d" stroke-width="2"/>
+    <path d="M4 0C24 -26 58 -24 56 -2C54 20 22 18 4 6Z" fill="#E8A9B0" stroke="#cf7f8d" stroke-width="2"/>
+    <path d="M-12 -2C-26 -12 -40 -12 -44 -4M12 -2C26 -12 40 -12 44 -4" fill="none" stroke="#f6d3d6" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-8 6C-30 8 -40 4 -46 -2M8 6C30 8 40 4 46 -2" fill="none" stroke="#d48592" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+    <ellipse cx="0" cy="3" rx="11" ry="12" fill="#e19aa5" stroke="#cf7f8d" stroke-width="2"/>
+    <ellipse cx="-3" cy="-1" rx="4" ry="3" fill="#f7d6da" opacity=".8"/></g>`;
+}
+function catHead(o){
+  const idp = o.idp || '', r = rng(o.seed || 5), dx = 46 * (o.turn || 0), look = o.look || 0;
+  const ear = `<path d="M74 214C62 160 66 108 90 72C118 90 152 128 168 160Z" fill="${FUR}" stroke="${FUR_LINE}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M92 190C86 150 90 116 102 96C122 112 142 136 150 156Z" fill="url(#gEar)"/>
+    <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M96 168q8 -16 22 -20M98 182q10 -12 26 -14M96 196q12 -8 28 -8M104 150q6 -10 14 -14"/></g>`;
+  const whisk = `<g fill="none" stroke="#cbbdb8" stroke-width="1.8" stroke-linecap="round"><path d="M80 300L18 290M80 310L16 314M84 320L26 338" transform="translate(${-dx * .1} 0)"/><path d="M320 300L382 290M320 310L384 314M316 320L374 338" transform="translate(${dx * .55} 0)"/></g>`;
+  /* turned: the face slides toward the right edge and the far eye narrows */
+  const farX = 270 + dx * .72, eyes = o.asleep ? catSleepEye(130, 270, true) + catSleepEye(270, 270)
+    : catEye(130 + dx, 262, 'L', idp, look) + `<g transform="translate(${farX} 0) scale(${1 - dx / 230} 1) translate(${-farX} 0)">${catEye(farX, 262, 'R', idp, look)}</g>`;
+  const mouth = o.asleep ? '<path d="M200 314v4M200 318q-7 6 -13 1M200 318q7 6 13 1" fill="none" stroke="#9a7078" stroke-width="2.2" stroke-linecap="round"/>'
+    : o.happy ? '<path d="M200 312v5"/><path d="M186 318q14 16 28 0z" fill="#d97c8a" stroke="#9a5866" stroke-width="2" stroke-linejoin="round"/>'
+    : '<path d="M200 312v6M200 318q-8 9 -16 2M200 318q8 9 16 2" fill="none" stroke="#9a7078" stroke-width="2.6" stroke-linecap="round"/>';
+  return `<g transform="translate(${-dx * .2} ${dx * .1})">${ear}</g><g transform="translate(${dx * .25} 0) translate(400 0) scale(-1 1)">${ear}</g>
+    <path d="${fluff(200, 264, 146, 118, 42, .075, r, true)}" fill="${FUR}" stroke="${FUR_LINE}" stroke-width="2.4" stroke-linejoin="round"/>
+    ${furStrokes(200, 264, 146, 118, 34, r, -.2, 3.34)}
+    <path d="M176 152q4 -26 16 -10q4 -24 16 -4q12 -16 14 12" fill="${FUR}" stroke="${FUR_LINE}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M178 158q22 -10 44 0" stroke="#fdfbfa" stroke-width="8" fill="none"/>
+    <ellipse cx="${104 + dx * .8}" cy="314" rx="34" ry="18" fill="url(#gBlush)"/><ellipse cx="${296 + dx * .6}" cy="314" rx="${34 - dx * .3}" ry="18" fill="url(#gBlush)"/>
+    ${eyes}
+    <g transform="translate(${dx * 1.2} 0)"><path d="M189 299Q200 293 211 299Q208 309 200 312Q192 309 189 299Z" fill="#f0a2ae" stroke="#d98a97" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="196" cy="300" rx="4" ry="2" fill="#fbd3d8"/>
+    <g stroke="#9a7078" stroke-width="2.4" stroke-linecap="round">${mouth}</g></g>${whisk}`;
+}
+function girlSVG(){   /* the sitting cat (kept the name: it fills the #girl box) */
+  return `<svg viewBox="0 0 400 560" aria-hidden="true">
+    <g id="catTail"><path d="M276 538C340 548 372 500 356 448C348 420 326 410 316 424" fill="none" stroke="${FUR_LINE}" stroke-width="44" stroke-linecap="round"/>
+      <path d="M276 538C340 548 372 500 356 448C348 420 326 410 316 424" fill="none" stroke="#fbf8f7" stroke-width="40" stroke-linecap="round"/></g>
+    <path d="${fluff(200, 470, 100, 96, 30, .09, rng(3))}" fill="${FUR}" stroke="${FUR_LINE}" stroke-width="2.4" stroke-linejoin="round"/>
+    ${furStrokes(200, 470, 100, 96, 22, rng(4), -1.2, 4.3)}
+    <path d="${fluff(200, 418, 64, 50, 18, .16, rng(6))}" fill="#fff" stroke="#ece3e0" stroke-width="1.6" stroke-linejoin="round"/>
+    <g fill="${FUR}"><path d="M150 450C146 490 148 524 150 548L188 548C190 520 190 488 186 452Z"/><path d="M250 450C254 490 252 524 250 548L212 548C210 520 210 488 214 452Z"/></g>
+    <g fill="none" stroke="${FUR_LINE}" stroke-width="2.4" stroke-linecap="round"><path d="M150 462C147 496 148 524 150 544M186 462C189 492 189 518 188 544M250 462C253 496 252 524 250 544M214 462C211 492 211 518 212 544"/></g>
+    <g fill="${FUR}" stroke="${FUR_LINE}" stroke-width="2.4"><ellipse cx="166" cy="548" rx="26" ry="14"/><ellipse cx="234" cy="548" rx="26" ry="14"/></g>
+    <g stroke="#ddd0cb" stroke-width="2" stroke-linecap="round"><path d="M158 541v9M168 540v10M226 540v10M236 541v9"/></g>
+    ${catHead({})}${bow(200, 390, 1, 6)}</svg>`;
+}
+function handsSVG(){   /* her two front paws resting on the wall's top edge */
+  const paw = cx => `<ellipse cx="${cx}" cy="350" rx="30" ry="17" fill="${FUR}" stroke="${FUR_LINE}" stroke-width="2.2"/><g stroke="#ddd0cb" stroke-width="2" stroke-linecap="round"><path d="M${cx - 10} 344v9M${cx} 342v10M${cx + 10} 344v9"/></g>`;
+  return `<svg viewBox="0 0 400 560" aria-hidden="true"><g fill="#5a4030" opacity=".14"><ellipse cx="130" cy="368" rx="30" ry="6"/><ellipse cx="270" cy="368" rx="30" ry="6"/></g>${paw(130)}${paw(270)}</svg>`;
+}
+function runnerSVG(){   /* the cat bounding along, seen from the side with her face turned to us */
+  const leg = (x, c) => `<g class="${c}"><path d="M${x} 188C${x - 2} 206 ${x} 222 ${x + 2} 236" stroke="${FUR_LINE}" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M${x} 188C${x - 2} 206 ${x} 222 ${x + 2} 236" stroke="#fbf8f7" stroke-width="14" fill="none" stroke-linecap="round"/></g>`;
+  return `<svg viewBox="0 0 220 260" aria-hidden="true"><g class="runbody">
+    <path d="M46 164C22 156 14 128 24 104" fill="none" stroke="${FUR_LINE}" stroke-width="17" stroke-linecap="round"/><path d="M46 164C22 156 14 128 24 104" fill="none" stroke="#fbf8f7" stroke-width="13" stroke-linecap="round"/>
+    ${leg(58, 'legB')}${leg(132, 'armB')}${leg(72, 'legA')}${leg(146, 'armA')}
+    <path d="${fluff(96, 176, 62, 38, 26, .1, rng(8))}" fill="${FUR}" stroke="${FUR_LINE}" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="100" cy="196" rx="44" ry="10" fill="#e9dfdc" opacity=".35"/>
+    <g transform="translate(62 12) scale(.44)">${catHead({idp: 'r', happy: true, turn: 1, look: 8})}</g>
+    ${bow(150, 186, .5, 22)}</g></svg>`;
+}
+function sleeperSVG(){   /* curled up asleep, paws tucked under, tail wrapped round */
+  return `<svg viewBox="0 0 520 320" aria-hidden="true">
+    <ellipse cx="300" cy="300" rx="190" ry="14" fill="#5a4030" opacity=".1"/>
+    <path d="${fluff(310, 236, 160, 72, 40, .07, rng(9))}" fill="${FUR}" stroke="${FUR_LINE}" stroke-width="2.4" stroke-linejoin="round"/>
+    ${furStrokes(310, 236, 160, 72, 26, rng(10), -1, 4)}
+    <path d="M200 200C250 180 330 176 400 196" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+    <path d="M462 236C486 292 380 312 250 304" fill="none" stroke="${FUR_LINE}" stroke-width="42" stroke-linecap="round"/>
+    <path d="M462 236C486 292 380 312 250 304" fill="none" stroke="#fbf8f7" stroke-width="38" stroke-linecap="round"/>
+    <g transform="translate(26 26) scale(.62)">${catHead({asleep: true})}</g>
+    ${bow(150, 270, .62, 4)}</svg>`;
+}
+
+/* ---------- garden pieces ---------- */
+/* a realistic daisy, seen a little from the side: two rings of long, narrow, veined ray petals
+   (the back ring in shadow, a few curled), and a domed golden disc of tiny florets in a spiral */
+function daisySymbol(){
+  const r = rng(31), petal = (ang, len, w, fill, curl) => `<g transform="rotate(${f1(ang)})"><path d="M0 -8C${f1(w)} -12 ${f1(w * 1.1)} ${f1(-len * .7)} ${f1(w * .55)} ${f1(-len)}Q0 ${f1(-len - 2.4)} ${f1(-w * .55)} ${f1(-len)}C${f1(-w * 1.1)} ${f1(-len * .7)} ${f1(-w)} -12 0 -8Z" fill="${fill}" stroke="#dcd9cc" stroke-width=".5"/>
+    <path d="M0 -10L${f1(curl)} ${f1(-len + 3)}" stroke="#dedbd0" stroke-width=".6" opacity=".8"/></g>`;
+  let s = '<g>';
+  for (let i = 0; i < 20; i++) s += petal(i * 18 + 9 + (r() - .5) * 6, 36 + r() * 6, 3.6 + r(), 'url(#gDzB)', (r() - .5) * 2);
+  for (let i = 0; i < 22; i++){ const len = r() < .15 ? 26 + r() * 6 : 37 + r() * 7; s += petal(i * 360 / 22 + (r() - .5) * 7, len, 3.8 + r() * 1.2, len < 33 ? 'url(#gDzB)' : 'url(#gDzP)', (r() - .5) * 2.4); }
+  s += '<circle r="13.5" fill="#6d6440" opacity=".22"/><circle r="12" fill="url(#gDzC)"/>';
+  for (let i = 0; i < 90; i++){ const rr = Math.sqrt(i / 90) * 11, a = i * 2.39996; s += `<circle cx="${f1(Math.cos(a) * rr)}" cy="${f1(Math.sin(a) * rr)}" r="${f1(.55 + rr * .04)}" fill="${rr < 4 ? '#c9b440' : '#c4880f'}" opacity="${rr < 4 ? .7 : .55}"/>`; }
+  return s + '<ellipse cx="-3.5" cy="-4" rx="4.5" ry="3" fill="#fff3b8" opacity=".45"/></g>';
+}
+/* ---------- realistic lilies ----------
+   Each bloom is modelled in 3D and projected flat: six tepals open from a green throat and curl back
+   at the tips; each is shaded by how it faces the light, shows its inner face (deep stripe, spots) or
+   its paler outer face, and sorts behind or in front of the stamens. */
+const LILY_KINDS = {
+  white: {inner: [[0,'#cfe0a0'],[.22,'#eef4dc'],[.55,'#ffffff'],[1,'#fbfaf4']], outer: [[0,'#c6d79a'],[.4,'#eef1dc'],[1,'#f6f5ec']], stripe: '#e3ebc0', spot: null},
+  stargazer: {inner: [[0,'#dfe9b0'],[.16,'#cf4a72'],[.5,'#e7809b'],[.86,'#fbe0e8'],[1,'#ffffff']], outer: [[0,'#e1e9bb'],[.4,'#f1b6c6'],[1,'#fbe8ee']], stripe: '#b8325c', spot: '#8f2244'},
+  blush: {inner: [[0,'#e1eab8'],[.28,'#f0a6b8'],[.7,'#f9d4dd'],[1,'#fff4f6']], outer: [[0,'#dfe8b8'],[.5,'#f6d0d9'],[1,'#fdf0f2']], stripe: '#e27f99', spot: '#b9506d'},
+  butter: {inner: [[0,'#d9e5a0'],[.28,'#f0c24a'],[.7,'#f7da7a'],[1,'#fdf1c8']], outer: [[0,'#d5e09c'],[.5,'#f5df9a'],[1,'#fcf2d2']], stripe: '#e3a634', spot: '#a85a24'}};
+const v3 = {add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }};
+const LIGHT = v3.norm([-.45, -.6, .65]);
+function crPath(pts, closed){   /* smooth path through points (Catmull-Rom as cubic Beziers) */
+  const n = pts.length, P = i => closed ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
+  let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++){ const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+    d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`; }
+  return closed ? d + 'Z' : d;
+}
+function gradDef(id, x1, y1, x2, y2, stops){
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+}
+/* one open bloom at (ox, oy), axis = the way it faces (3D, z toward us), L = tepal length */
+function lilyBloom(ox, oy, axis, L, kind, r, uid, defs){
+  const K = LILY_KINDS[kind], a = v3.norm(axis);
+  const u = v3.norm(v3.cross(a, Math.abs(a[2]) > .9 ? [0, 1, 0] : [0, 0, 1])), v = v3.cross(a, u);
+  const rot = r() * 6.283, tepals = [];
+  for (let i = 0; i < 6; i++){
+    const phi = rot + i * Math.PI / 3 + (r() - .5) * .18, inner = i % 2, W = L * (inner ? .26 : .2) * (.9 + r() * .2);
+    const rad = v3.add(v3.mul(u, Math.cos(phi)), v3.mul(v, Math.sin(phi))), e = v3.add(v3.mul(u, -Math.sin(phi)), v3.mul(v, Math.cos(phi)));
+    const th0 = .32 + r() * .1, th1 = 1.7 + r() * .35, N = 10, cen = [], left = [], right = [];
+    let P = [0, 0, 0], nIn = null;
+    for (let k = 0; k <= N; k++){
+      const s = k / N, th = th0 + (th1 - th0) * Math.pow(s, 1.7), d = v3.add(v3.mul(a, Math.cos(th)), v3.mul(rad, Math.sin(th)));
+      if (k) P = v3.add(P, v3.mul(d, L / N));
+      const w = W * Math.pow(Math.sin(Math.PI * Math.pow(s, .72)), .85) * (k === N ? 0 : 1);
+      cen.push(P); left.push(v3.add(P, v3.mul(e, w))); right.push(v3.add(P, v3.mul(e, -w)));
+      if (k === 4) nIn = v3.norm(v3.cross(d, e));
+    }
+    const seeInner = nIn[2] > 0, nVis = seeInner ? nIn : v3.mul(nIn, -1), lit = Math.max(0, v3.dot(nVis, LIGHT));
+    tepals.push({cen, left, right, seeInner, lit, depth: v3.dot(rad, [0, 0, 1]) + cen[N][2] / L * .3, W});
+  }
+  const at = p => [ox + p[0], oy + p[1]];
+  const draw = t => {
+    const id = `${uid}t${defs.length}`, b = at(t.cen[0]), tip = at(t.cen[t.cen.length - 1]);
+    defs.push(gradDef(id, b[0], b[1], tip[0], tip[1], t.seeInner ? K.inner : K.outer));
+    const outline = crPath([...t.left.map(at), ...t.right.slice().reverse().map(at)], true);
+    let s = `<path d="${outline}" fill="url(#${id})" stroke="rgba(110,80,90,.28)" stroke-width=".8"/>`;
+    if (t.seeInner && K.stripe){   /* the deeper stripe down the middle of the inner face */
+      const sid = id + 's'; defs.push(gradDef(sid, b[0], b[1], tip[0], tip[1], [[0, K.stripe + '00'], [.12, K.stripe], [.55, K.stripe + '66'], [.8, K.stripe + '00']]));
+      const half = t.cen.map((p, k) => [p, k]).slice(0, 9), l2 = half.map(([p, k]) => at(v3.add(p, v3.mul(v3.add(t.left[k], v3.mul(p, -1)), .35)))), r2 = half.map(([p, k]) => at(v3.add(p, v3.mul(v3.add(t.right[k], v3.mul(p, -1)), .35))));
+      s += `<path d="${crPath([...l2, ...r2.reverse()], true)}" fill="url(#${sid})"/>`;
+    }
+    s += `<path d="${crPath(t.cen.slice(1, 9).map(at), false)}" fill="none" stroke="${t.seeInner ? 'rgba(255,255,255,.55)' : 'rgba(150,170,110,.45)'}" stroke-width="1"/>`;
+    if (t.seeInner && K.spot){ for (let k = 0; k < 7; k++){ const sk = 2 + Math.floor(r() * 3), q = (r() - .5) * .9, p = v3.add(t.cen[sk], v3.mul(v3.add(t.left[sk], v3.mul(t.cen[sk], -1)), q)), [x, y] = at(p);
+      s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(.6 + r() * .7)}" ry="${f1(.6 + r() * .5)}" fill="${K.spot}" opacity=".85"/>`; } }
+    if (t.lit < .55) s += `<path d="${outline}" fill="#3a2a30" opacity="${(.16 * (1 - t.lit / .55)).toFixed(2)}"/>`;
+    return s;
+  };
+  tepals.sort((p, q) => p.depth - q.depth);
+  let back = '', front = '', stam = '';
+  for (const t of tepals) (t.depth < 0 ? (back += draw(t)) : (front += draw(t)));
+  const ra = v3.norm(v3.add(u, v));
+  for (let k = 0; k < 6; k++){   /* stamens: long pale filaments, rust anthers; the pistil in the middle */
+    const phi = k * Math.PI / 3 + .5, rad = v3.add(v3.mul(u, Math.cos(phi)), v3.mul(v, Math.sin(phi))), pts = [];
+    let P = [0, 0, 0];
+    for (let j = 0; j <= 5; j++){ const th = .18 + .3 * j / 5; if (j) P = v3.add(P, v3.mul(v3.add(v3.mul(a, Math.cos(th)), v3.mul(rad, Math.sin(th))), L * .17)); pts.push(at(P)); }
+    const [ex, ey] = pts[5], [px, py] = pts[4], ang = Math.atan2(ey - py, ex - px) * 57.3 + 90;
+    stam += `<path d="${crPath(pts, false)}" fill="none" stroke="#d6e0ad" stroke-width="1.2"/><ellipse cx="${f1(ex)}" cy="${f1(ey)}" rx="${f1(L * .1)}" ry="${f1(L * .035)}" fill="#9c4a22" transform="rotate(${f1(ang)} ${f1(ex)} ${f1(ey)})"/><ellipse cx="${f1(ex - 1)}" cy="${f1(ey - .6)}" rx="${f1(L * .05)}" ry="${f1(L * .015)}" fill="#cf7b3d" transform="rotate(${f1(ang)} ${f1(ex)} ${f1(ey)})"/>`;
+  }
+  const pt = [0, 1, 2, 3, 4].map(j => at(v3.add(v3.mul(a, L * .22 * j), v3.mul(ra, L * .03 * j * j / 4))));
+  stam += `<path d="${crPath(pt, false)}" fill="none" stroke="#c4d394" stroke-width="2"/><circle cx="${f1(pt[4][0])}" cy="${f1(pt[4][1])}" r="${f1(L * .07)}" fill="#a9bd78"/>`;
+  const rc = at(v3.mul(a, -L * .12));
+  return `<circle cx="${f1(rc[0])}" cy="${f1(rc[1])}" r="${f1(L * .11)}" fill="#7f9c5e"/>${back}${stam}${front}`;
+}
+function lilyBud(x, y, ang, len, kind, uid, defs){
+  const tip = {white: '#f6f7ea', stargazer: '#efb7c6', blush: '#f6d6de', butter: '#f6e3a4'}[kind], id = `${uid}b${defs.length}`;
+  defs.push(`<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#86a466"/><stop offset=".45" stop-color="#b9cc94"/><stop offset="1" stop-color="${tip}"/></linearGradient>`);
+  const w = len * .17;
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(ang)})"><path d="M0 0C${f1(-w * .5)} ${f1(-len * .2)} ${f1(-w * 1.15)} ${f1(-len * .6)} ${f1(-w * .45)} ${f1(-len * .9)}Q0 ${f1(-len * 1.04)} ${f1(w * .45)} ${f1(-len * .9)}C${f1(w * 1.15)} ${f1(-len * .6)} ${f1(w * .5)} ${f1(-len * .2)} 0 0Z" fill="url(#${id})" stroke="rgba(80,100,60,.35)" stroke-width=".8"/>
+    <path d="M0 ${f1(-len * .1)}Q${f1(-w * .35)} ${f1(-len * .55)} 0 ${f1(-len * .98)}M0 ${f1(-len * .1)}Q${f1(w * .55)} ${f1(-len * .55)} ${f1(w * .2)} ${f1(-len * .95)}" fill="none" stroke="rgba(90,115,60,.35)" stroke-width=".8"/>
+    <path d="M${f1(-w * .6)} ${f1(-len * .55)}Q${f1(-w * .7)} ${f1(-len * .75)} ${f1(-w * .3)} ${f1(-len * .88)}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.2" stroke-linecap="round"/></g>`;
+}
+function lilyLeaf(x, y, ang, len, w, uid, defs, bend){
+  const id = `${uid}l${defs.length}`;
+  defs.push(`<linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#557545"/><stop offset=".55" stop-color="#7d9c66"/><stop offset="1" stop-color="#9fbb86"/></linearGradient>`);
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(ang)})"><path d="M0 0C${f1(w)} ${f1(-len * .25)} ${f1(w * .8 + bend * .4)} ${f1(-len * .72)} ${f1(bend)} ${f1(-len)}C${f1(-w * .7 + bend * .4)} ${f1(-len * .7)} ${f1(-w)} ${f1(-len * .25)} 0 0Z" fill="url(#${id})"/>
+    <path d="M0 0C${f1(-w * .7 + bend * .2)} ${f1(-len * .28)} ${f1(-w * .6 + bend * .4)} ${f1(-len * .7)} ${f1(bend)} ${f1(-len)}C${f1(-w * .7 + bend * .4)} ${f1(-len * .7)} ${f1(-w)} ${f1(-len * .25)} 0 0Z" fill="#26401f" opacity=".16"/>
+    <path d="M0 -2Q${f1(bend * .3)} ${f1(-len * .5)} ${f1(bend * .95)} ${f1(-len * .95)}" fill="none" stroke="#c2d6a6" stroke-width=".9" opacity=".7"/></g>`;
+}
+/* a whole plant: one straight stem that bends gently into its top bloom; lower blooms and buds
+   branch off at a slant, each stalk ending at the green base of its flower */
+function lily(x, base, h, kind, lean, r, uid, defs){
+  const tx = x + lean, ty = base - h, at = t => [x + lean * t, base - h * t];
+  const items = [{bud: false}]; if (r() < .55) items.push({bud: false}); items.push({bud: true}); if (r() < .4) items.push({bud: true});
+  /* every bloom and bud faces the middle of the page (the right-hand bed is a mirror image) */
+  const side0 = 1, edge = 1;
+  /* leaves first, so stalks and flowers sit over them */
+  let leaves = '';
+  for (let k = 0; k < 9; k++){ const t = .08 + k * .085 + (r() - .5) * .04, [lx, ly] = at(t), side = r() < .5 ? 1 : -1, len = 60 - k * 3.5 + r() * 10;
+    leaves += lilyLeaf(lx, ly, side * (18 + r() * 34), len, 5.5 + r() * 2.5, uid, defs, side * (8 + r() * 12)); }
+  const stalk = (d, w) => `<path d="${d}" fill="none" stroke="#567446" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#8fae78" stroke-width="${(w * .26).toFixed(1)}" opacity=".6" transform="translate(-${(w * .25).toFixed(1)} 0)"/>`;
+  /* the top bloom: the stem itself curves over into it */
+  const L0 = 84 + r() * 12, sd0 = side0, ex0 = tx + sd0 * 20, ey0 = ty - 30;
+  let s = stalk(`M${f1(x)} ${base}L${f1(tx)} ${f1(ty)}Q${f1(tx)} ${f1(ty - 16)} ${f1(ex0)} ${f1(ey0)}`, 5);
+  s += leaves;
+  const blooms = [[ex0, ey0, [sd0 * (.35 + r() * .25), -.25 - r() * .25, .85 + r() * .2], L0]];
+  items.slice(1).forEach((it, i) => {   /* side stalks lower down, alternating sides */
+    const t = .9 - i * .08, [px, py] = at(t), sd = it.bud ? (edge || (i % 2 ? side0 : -side0)) : (edge || -side0), len = it.bud ? 26 : 38;
+    const ex = px + sd * len * .64, ey = py - len * .77;
+    s += stalk(`M${f1(px)} ${f1(py)}L${f1(ex)} ${f1(ey)}`, 2.8);
+    if (it.bud) s += lilyBud(ex, ey, sd * (30 + r() * 12), 58 + r() * 14, kind, uid, defs);
+    else blooms.push([ex, ey, [sd * (.4 + r() * .25), -.15 - r() * .25, .85 + r() * .2], 74 + r() * 10]);
+  });
+  /* place each bloom so its green base sits exactly on the stalk's end */
+  for (const [ex, ey, ax, L] of blooms.reverse()){ const n = v3.norm(ax); s += lilyBloom(ex + n[0] * L * .12, ey + n[1] * L * .12, ax, L, kind, r, uid, defs); }
+  return s;
+}
+function tulipsSVG(seed){   /* the lilies along the wall (name kept: it fills .tulips) */
+  const r = rng(seed), defs = [], uid = 'ly' + seed; let s = '';
+  const kinds = ['white', 'stargazer', 'blush', 'white', 'stargazer', 'butter'];
+  for (const [x, h] of [[58,420],[130,350],[196,450],[268,330],[330,390]]) s += lily(x + (r() - .5) * 16, 522, h * (.9 + r() * .15), pick(kinds, r), (r() - .5) * 6, r, uid, defs);
+  /* shasta daisies in front: about half the lilies' height (real ones are 40-90 cm against
+     60-150 cm), heads about a third of a lily bloom, straight stems with narrow leaves */
+  for (let i = 0; i < 11; i++){
+    const x = 8 + r() * 364, hgt = 150 + r() * 95, y = 522 - hgt, d = 27 + r() * 7, lean = (r() - .5) * 10;
+    s += `<path d="M${f1(x)} 522L${f1(x + lean)} ${f1(y)}" stroke="#6f9566" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    for (let k = 0; k < 3; k++){ const t = .12 + k * .22 + r() * .06, lx = x + lean * t, ly = 522 - hgt * t, sd = k % 2 ? 1 : -1;
+      s += `<path d="M${f1(lx)} ${f1(ly)}q${f1(sd * 10)} -6 ${f1(sd * (18 + r() * 8))} ${f1(-14 - r() * 8)}q${f1(-sd * 8)} 10 ${f1(-sd * (18 + r() * 8))} ${f1(14 + r() * 8)}z" fill="#7ea36f"/>`; }
+    s += `<use href="#dz" x="${f1(x + lean - d)}" y="${f1(y - d)}" width="${f1(d * 2)}" height="${f1(d * 2)}"/>`;
+  }
+  return `<svg viewBox="0 0 380 520" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><defs>${defs.join('')}</defs>${s}</svg>`;
+}
+function mossSVG(){
+  const r = rng(17), g = ['#6d8467','#7E9479','#8fa686','#a3b896','#b8c9b0']; let s = '';
+  g.forEach((c, L) => { for (let i = 0; i < 70; i++) s += `<ellipse cx="${f1(r() * 2400)}" cy="${f1(36 + r() * 14 - L * 2)}" rx="${f1(14 + r() * 22)}" ry="${f1(7 + r() * 9)}" fill="${c}"/>`; });
+  for (let i = 0; i < 46; i++){ const x = r() * 2400, y = 22 + r() * 14; s += r() < .6 ? `<use href="#dz" x="${f1(x - 6)}" y="${f1(y - 6)}" width="12" height="12"/>` : `<g stroke="none">${flower(x, y, 6, '#F4B9C2', '#F2C94C')}</g>`; }
+  return `<svg class="moss" viewBox="0 0 2400 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
+}
+function wallVineSVG(seed, cls, left){
+  const r = rng(seed); let pts = [], s = '';
+  for (let t = 0; t <= 1.001; t += .02) pts.push(`${f1(30 + Math.sin(t * 9 + seed) * 12)} ${f1(t * 300)}`);
+  s += `<path d="M${pts.join('L')}" fill="none" stroke="#6d8467" stroke-width="2.5"/>`;
+  for (let i = 0; i < 14; i++){ const t = i / 13, y = t * 300, x = 30 + Math.sin(t * 9 + seed) * 12, side = i % 2 ? 1 : -1;
+    s += `<ellipse cx="${f1(x + side * 9)}" cy="${f1(y)}" rx="9.5" ry="5" fill="${pick(['#7E9479','#8fa686','#a3b896'], r)}" transform="rotate(${side * 35} ${f1(x + side * 9)} ${f1(y)})"/>`; }
+  return `<svg class="vine ${cls}" style="left:${left}" viewBox="0 0 60 300" aria-hidden="true">${s}</svg>`;
+}
+function bez(p, t){ const u = 1 - t; return [0, 1].map(k => u*u*u*p[0][k] + 3*u*u*t*p[1][k] + 3*u*t*t*p[2][k] + t*t*t*p[3][k]); }
+function cornerVineSVG(seed){
+  const r = rng(seed); let s = '';
+  const branches = [[[0,0],[130,24],[60,150],[220,236]], [[0,46],[70,60],[40,120],[110,150]], [[0,0],[100,4],[180,-4],[290,12]]];
+  branches.forEach((P, bi) => {
+    s += `<path d="M${P[0]}C${P[1]} ${P[2]} ${P[3]}" fill="none" stroke="#6d8467" stroke-width="${bi ? 2.4 : 3.4}" stroke-linecap="round"/>`;
+    for (let t = .05; t < .98; t += .065){ const [x, y] = bez(P, t), [x2, y2] = bez(P, t + .01), a = Math.atan2(y2 - y, x2 - x) * 57.3, side = Math.round(t / .065) % 2 ? 50 : -50;
+      s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="12" ry="5.5" fill="${pick(['#7E9479','#8fa686','#a3b896','#B8C9B0'], r)}" transform="rotate(${f1(a + side)} ${f1(x)} ${f1(y)}) translate(10 0)"/>`;
+      if (r() < .28) s += `<g stroke="#e8dfd0" stroke-width=".8">${flower(x + (r() - .5) * 16, y + 6, 7 + r() * 3, '#fffaf2', '#F2C94C')}</g>`; }
+  });
+  s += `<g stroke="#d78f9b" stroke-width="1">${flower(214, 232, 15, '#F4B9C2', '#F2C94C', 6)}${flower(110, 150, 10, '#F7CDD3', '#fff3c4')}</g>`;
+  return `<svg viewBox="0 0 300 260" aria-hidden="true" style="overflow:visible;width:100%;display:block">${s}</svg>`;
+}
+function brickTile(){
+  const cols = ['#dcc6ae','#d3bba2','#e0ccb6','#cdb399','#d8c0a7','#c9ae93','#cfc7a8'], r = rng(5);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="88" viewBox="0 0 200 88"><rect width="200" height="88" fill="#e8dccb"/>';
+  for (const [y, bs] of [[0, [[3,96],[103,94]]], [44, [[-49,96],[51,96],[151,96]]]]) for (const [x, w] of bs){
+    s += `<rect x="${x}" y="${y + 3}" width="${w}" height="38" rx="7" fill="${pick(cols, r)}"/><rect x="${x + 4}" y="${y + 5}" width="${w - 8}" height="5" rx="2.5" fill="#fff" opacity=".22"/><rect x="${x}" y="${y + 33}" width="${w}" height="8" rx="4" fill="#8a6b52" opacity=".1"/>`;
+    for (let k = 0; k < 4; k++) s += `<circle cx="${f1(x + 8 + r() * (w - 16))}" cy="${f1(y + 12 + r() * 24)}" r="${f1(.8 + r() * 1.4)}" fill="#a88a70" opacity=".35"/>`;
+    if (r() < .3) s += `<ellipse cx="${f1(x + r() * w)}" cy="${y + 6}" rx="${f1(8 + r() * 10)}" ry="4" fill="#8fa686" opacity=".45"/>`;
+  }
+  return 'url("data:image/svg+xml,' + encodeURIComponent(s + '</svg>') + '")';
+}
+/* front grass of the nap scene, drawn at the strip's real pixel size so the flowers keep true scale
+   next to the cat: a daisy head is ~1/9 of the curled cat, a cosmos a little more */
+function cosmosSymbol(id, grad){
+  const r = rng(id.length * 7 + 3); let s = '';
+  for (let i = 0; i < 8; i++){ const a = i * 45 + (r() - .5) * 8, w = 13 + r() * 3, L = 44 + r() * 4, t = 2 + r() * 2;
+    s += `<g transform="rotate(${f1(a)})"><path d="M-3 -9C${f1(-w * .8)} -20 ${f1(-w)} ${f1(-L * .7)} ${f1(-w * .9)} ${f1(-L + 2)}L${f1(-w * .45)} ${f1(-L - t)}L0 ${f1(-L + 1)}L${f1(w * .45)} ${f1(-L - t * .7)}L${f1(w * .9)} ${f1(-L + 2)}C${f1(w)} ${f1(-L * .7)} ${f1(w * .8)} -20 3 -9Z" fill="url(#${grad})" stroke="#c96f88" stroke-opacity=".35" stroke-width=".6"/>
+    <path d="M0 -12L0 ${f1(-L + 6)}M-2 -12L${f1(-w * .45)} ${f1(-L + 8)}M2 -12L${f1(w * .45)} ${f1(-L + 8)}" stroke="#b9506d" stroke-opacity=".22" stroke-width=".7" fill="none"/></g>`; }
+  s += '<circle r="11" fill="#7a5a18" opacity=".25"/><circle r="9.5" fill="url(#gDzC)"/>';
+  for (let i = 0; i < 40; i++){ const rr = Math.sqrt(i / 40) * 8.5, a = i * 2.39996; s += `<circle cx="${f1(Math.cos(a) * rr)}" cy="${f1(Math.sin(a) * rr)}" r=".8" fill="#a8700c" opacity=".55"/>`; }
+  return `<symbol id="${id}" viewBox="-50 -50 100 100" overflow="visible">${s}</symbol>`;
+}
+function stripSVG(seed){
+  const box = $('#napFront'), W = Math.max(320, box.offsetWidth), H = Math.max(80, box.offsetHeight);
+  const cat = $('#sleeper').getBoundingClientRect(), catW = Math.max(200, cat.width || W * .5);
+  const cL = cat.left || W * .3, cR = cat.right || W * .7, r = rng(seed);
+  let defs = `<linearGradient id="gCosA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d4567c"/><stop offset=".45" stop-color="#ec92aa"/><stop offset="1" stop-color="#f8cdd8"/></linearGradient>
+    <linearGradient id="gCosB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e98aa3"/><stop offset=".5" stop-color="#f7c7d3"/><stop offset="1" stop-color="#fdeef2"/></linearGradient>
+    <linearGradient id="gStem" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d9a6c"/><stop offset=".5" stop-color="#5f7e52"/><stop offset="1" stop-color="#4d6a43"/></linearGradient>`;
+  defs += cosmosSymbol('cosA', 'gCosA') + cosmosSymbol('cosB', 'gCosB');
+  const GR = ['#7E9479','#8fa686','#6d8467','#a3b896','#5f7a58'];
+  const blade = (x, h, w, col, op) => { const bx = (r() - .5) * h * .35; return `<path d="M${f1(x - w)} ${H + 6}Q${f1(x + bx * .4)} ${f1(H - h * .55)} ${f1(x + bx)} ${f1(H - h)}Q${f1(x + bx * .4 + w * .6)} ${f1(H - h * .55)} ${f1(x + w)} ${H + 6}Z" fill="${col}" opacity="${op}"/>`; };
+  let back = '', front = '', fl = [];
+  const nb = Math.round(W / 4.5);
+  for (let i = 0; i < nb; i++) back += blade(r() * W, H * (.3 + r() * .55), 1.4 + r() * 1.8, pick(GR, r), .55 + r() * .3);
+  /* flowers: depth z 0 (back, smaller, higher) .. 1 (front, bigger, lower) */
+  const nf = Math.round(Math.max(W / catW * 14, W / 22));
+  for (let i = 0; i < nf; i++){
+    const x = r() * W, z = r(), overCat = x > cL + catW * .08 && x < cR - catW * .08;
+    if (overCat && r() < (W < 700 ? .1 : .55)) continue;
+    const daisy = r() < .55, D = catW * (daisy ? .095 + r() * .035 : .11 + r() * .04) * (.8 + z * .3);
+    const nearCat = x > cL - catW * .1 && x < cR + catW * .1;
+    let hy = H * ((nearCat ? .2 : -.25) + (1 - z) * .3 + r() * .25); if (overCat) hy = Math.max(hy, H * .5);
+    fl.push({x, z, D, hy, daisy, lean: (r() - .5) * .25, sq: .93 + r() * .07, rot: (r() - .5) * 16, col: r() < .6 ? 'cosA' : 'cosB'});
+  }
+  fl.sort((a, b) => a.z - b.z);
+  for (const f of fl){
+    const tx = f.x + f.lean * (H - f.hy), sw = Math.max(1.6, f.D * .045);
+    let g = `<path d="M${f1(f.x)} ${H + 8}C${f1(f.x)} ${f1(H - (H - f.hy) * .4)} ${f1(tx)} ${f1(f.hy + (H - f.hy) * .35)} ${f1(tx)} ${f1(f.hy)}" stroke="url(#gStem)" stroke-width="${f1(sw)}" fill="none" stroke-linecap="round"/>`;
+    for (let k = 0; k < 2; k++){ const t = .55 + k * .2, ly = f.hy + (H - f.hy) * t, lx = f.x + (tx - f.x) * (1 - t), side = k ? -1 : 1, Ll = f.D * (.55 + r() * .3);
+      g += `<path d="M${f1(lx)} ${f1(ly)}Q${f1(lx + side * Ll * .5)} ${f1(ly - Ll * .45)} ${f1(lx + side * Ll)} ${f1(ly - Ll * .25)}Q${f1(lx + side * Ll * .45)} ${f1(ly - Ll * .1)} ${f1(lx)} ${f1(ly)}Z" fill="${pick(['#6f8f5f','#7f9c6c','#5f7d52'], r)}"/>`; }
+    const s = f.D, id = f.daisy ? 'dz' : f.col;
+    g += `<g transform="translate(${f1(tx)} ${f1(f.hy)}) rotate(${f1(f.rot)}) scale(1 ${f1(f.sq)})"><ellipse cx="0" cy="${f1(s * .08)}" rx="${f1(s * .48)}" ry="${f1(s * .42)}" fill="#3d4f33" opacity=".12"/><use href="#${id}" x="${f1(-s / 2)}" y="${f1(-s / 2)}" width="${f1(s)}" height="${f1(s)}"/></g>`;
+    front += g;
+    if (r() < .7) for (let k = 0; k < 3; k++) front += blade(f.x + (r() - .5) * f.D * 1.4, (H - f.hy) * (.35 + r() * .45), 1.6 + r() * 2, pick(GR, r), .7 + r() * .25);
+  }
+  for (let i = 0; i < nb * .35; i++) front += blade(r() * W, H * (.15 + r() * .35), 1.6 + r() * 2.2, pick(GR, r), .75 + r() * .25);
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" overflow="visible" aria-hidden="true"><defs>${defs}</defs>${back}${front}</svg>`;
+}
+/* ---------- canvas painter: loose oil-brush meadows ---------- */
+const PAL = {
+  mist: ['#eef0e6','#dfe6d8','#cfdcc9','#f4ebdf','#e3e8dc'],
+  haze: ['#f2cfd0','#efd9cf','#e9b8bd','#f7e5d9','#d3ddc8','#f1c9b9'],
+  green: ['#9fb294','#8aa07f','#B8C9B0','#73896d','#c7d3b9','#61785c'],
+  bloom: ['#E8A9B0','#f2b6bf','#ef8f9e','#f6d0d3','#e77d8e','#fbe6e3','#f3c3a8'],
+  white: ['#fffaf2','#F7F1E6','#fdf3e1','#ffffff']
+};
+const BANDS = {
+  mid:  {top:.16, wash:'176,192,160', blades:1/700, bl:[16,56],  bw:[1.1,2.2], strokes:1/2200, clusters:18, cr:[26,70],  dots:42, dr:[2,4.5], umb:10},
+  near: {top:.2,  wash:'138,158,124', blades:1/520, bl:[26,100], bw:[1.5,3],   strokes:1/2600, clusters:13, cr:[36,100], dots:58, dr:[3,7.5], umb:16},
+  fore: {top:.06, wash:'96,118,90',   blades:1/560, bl:[40,170], bw:[2,4.2],   strokes:1/3600, clusters:9,  cr:[40,110], dots:44, dr:[5,11],  umb:6, edge:true},
+  foot: {top:.14, wash:'150,168,134', blades:1/500, bl:[20,80],  bw:[1.4,2.8], strokes:1/2400, clusters:16, cr:[30,80],  dots:50, dr:[3,7],   umb:14}
+};
+function dab(c, x, y, rx, ry, rot, col, a){ c.globalAlpha = a; c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.max(.5, rx), Math.max(.5, ry), rot, 0, 6.2832); c.fill(); }
+function soften(c, cv, px){ if (!('filter' in c)) return; const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; o.getContext('2d').drawImage(cv, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.filter = `blur(${px}px)`; c.drawImage(o, 0, 0); c.filter = 'none'; }
+function paint(cv, kind, seed){
+  const box = cv.parentElement, d = Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 1.25);
+  const W = cv.width = Math.max(1, Math.round(box.offsetWidth * d)), H = cv.height = Math.max(1, Math.round(box.offsetHeight * d));
+  const c = cv.getContext('2d'), r = rng(seed), area = W * H / (d * d), gs = () => (r() + r() + r() - 1.5) / 1.5;
+  c.clearRect(0, 0, W, H);
+  if (kind[0] === 'd'){ paintDaisies(c, W, H, d, r, kind); }
+  else if (kind === 'mtn') paintMountains(c, W, H, d, r);
+  else if (kind === 'clouds') paintClouds(c, W, H, d, r);
+  else if (kind === 'far'){
+    const g = c.createLinearGradient(0, 0, 0, H);
+    [[0,'#e4e9dc'],[.38,'#ece6d8'],[.58,'#f1dbd5'],[.78,'#d8dcc6'],[1,'#b3c0a2']].forEach(([o, col]) => g.addColorStop(o, col));
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const n = Math.min(1100, area / 1300);
+    for (let i = 0; i < n; i++){ const y = r() * H, t = y / H; dab(c, r() * W, y, (4 + r() * 12) * d, (18 + r() * 70) * d, (r() - .5) * .6, pick(t < .42 ? PAL.mist : t < .72 ? PAL.haze : PAL.green, r), .07 + r() * .16); }
+    for (let k = 0; k < 46; k++){ const cx = r() * W, cy = H * (.5 + r() * .3), sp = (20 + r() * 60) * d, col = pick(PAL.bloom, r);
+      for (let j = 0; j < 28; j++) dab(c, cx + gs() * sp * 2, cy + gs() * sp * .6, (1.5 + r() * 3.5) * d, (1.5 + r() * 3) * d, r() * 3, r() < .2 ? pick(PAL.white, r) : col, .25 + r() * .45); }
+    soften(c, cv, 2 * d);
+  } else {
+    const o = BANDS[kind], top = H * o.top, ex = () => r() < .5 ? r() * W * .3 : W - r() * W * .3;
+    const wTop = o.edge ? H * .55 : top + H * .1, g = c.createLinearGradient(0, wTop, 0, H);
+    g.addColorStop(0, `rgba(${o.wash},0)`); g.addColorStop(.35, `rgba(${o.wash},.55)`); g.addColorStop(1, `rgba(${o.wash},.95)`);
+    c.globalAlpha = 1; c.fillStyle = g; c.beginPath(); c.moveTo(0, H);
+    for (let x = 0; x <= W + 1; x += W / 24) c.lineTo(x, wTop + H * .06 + Math.sin(x / W * 9 + seed) * H * .04 + r() * H * .05);
+    c.lineTo(W, H); c.closePath(); c.fill();
+    for (let i = 0, n = area * o.strokes; i < n; i++){ const y = wTop + (H - wTop) * (.1 + r() * .9); dab(c, r() * W, y, (3 + r() * 9) * d, (14 + r() * 46) * d, (r() - .5) * .5, pick(r() < .8 ? PAL.green : PAL.haze, r), .12 + r() * .25); }
+    c.lineCap = 'round';
+    for (let i = 0, n = area * o.blades; i < n; i++){
+      const tall = !o.edge || r() < .6, x = o.edge && tall ? ex() : r() * W;
+      const by = o.edge && !tall ? H - r() * H * .3 : top + (H - top) * (.35 + r() * .7);
+      const len = (o.bl[0] + r() * (o.bl[1] - o.bl[0])) * d * (tall ? 1 : .45), lean = (r() - .5) * len * .5;
+      c.strokeStyle = pick(PAL.green, r); c.globalAlpha = .45 + r() * .45; c.lineWidth = (o.bw[0] + r() * (o.bw[1] - o.bw[0])) * d;
+      c.beginPath(); c.moveTo(x, by); c.quadraticCurveTo(x + lean * .2, by - len * .6, x + lean, by - len); c.stroke();
+    }
+    for (let k = 0; k < o.clusters; k++){
+      const cx = o.edge ? ex() : r() * W, cy = top + (H - top) * (o.edge ? .05 + r() * .55 : .15 + r() * .5), sp = (o.cr[0] + r() * (o.cr[1] - o.cr[0])) * d, col = pick(PAL.bloom, r);
+      for (let j = 0; j < o.dots; j++){ const q = o.dr[0] + r() * (o.dr[1] - o.dr[0]); dab(c, cx + gs() * sp, cy + gs() * sp * .7, q * d, q * .8 * d, r() * 3, r() < .15 ? pick(PAL.white, r) : r() < .2 ? '#c86b7c' : col, .55 + r() * .4); }
+    }
+    for (let k = 0; k < o.umb; k++){
+      const cx = o.edge ? ex() : r() * W, cy = top + (H - top) * (.15 + r() * .55), sp = (10 + r() * 18) * d;
+      c.strokeStyle = '#7d9474'; c.globalAlpha = .6; c.lineWidth = 1.2 * d; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + (r() - .5) * 10 * d, cy + 60 * d); c.stroke();
+      for (let j = 0; j < 30; j++) dab(c, cx + gs() * sp, cy + gs() * sp * .5, 1.6 * d, 1.6 * d, 0, pick(PAL.white, r), .7 + r() * .3);
+    }
+    if (o.edge) for (let k = 0; k < 16; k++){
+      const cx = ex(), cy = top + (H - top) * (.08 + r() * .5), s = (8 + r() * 10) * d, col = pick(PAL.bloom, r);
+      for (let p = 0; p < 5; p++){ const a = p * 1.2566 + r() * .3; dab(c, cx + Math.cos(a) * s * .6, cy + Math.sin(a) * s * .6, s * .55, s * .35, a, col, .9); }
+      dab(c, cx, cy, s * .25, s * .25, 0, '#F2C94C', .9);
+    }
+  }
+  c.globalAlpha = 1;
+}
+/* ---------- the daisy field: painted daisies in perspective ---------- */
+function daisyHead(c, x, y, s, sq, tilt, r){
+  c.save(); c.translate(x, y); c.rotate(tilt); c.scale(1, sq);
+  if (s < 5){   /* far away: a white dab with a yellow eye */
+    c.fillStyle = '#fbfaf3'; c.beginPath(); c.ellipse(0, 0, s, s * .9, 0, 0, 6.283); c.fill();
+    c.fillStyle = '#e2b23a'; c.beginPath(); c.arc(0, 0, s * .38, 0, 6.283); c.fill(); c.restore(); return;
+  }
+  const n = 16 + Math.floor(r() * 6);
+  for (let pass = s < 10 ? 1 : 0; pass < 2; pass++){
+    for (let i = 0; i < n; i++){
+      const a = (i + (pass ? 0 : .5)) / n * 6.283 + (r() - .5) * .16, k = .85 + r() * .25;
+      c.fillStyle = pass ? (Math.sin(a) > .35 ? '#e9ecea' : '#fffef9') : '#d6dbd9';
+      c.save(); c.rotate(a); c.beginPath(); c.ellipse(s * .58 * k, 0, s * .38 * k, s * .12, 0, 0, 6.283); c.fill(); c.restore();
+    }
+  }
+  const g = c.createRadialGradient(-s * .08, -s * .1, s * .02, 0, 0, s * .3);
+  g.addColorStop(0, '#ffe680'); g.addColorStop(.7, '#efc23f'); g.addColorStop(1, '#c48a1a');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, s * .28, 0, 6.283); c.fill();
+  if (s > 12){ c.fillStyle = 'rgba(150,95,15,.45)'; for (let k = 0; k < 8; k++){ const a = r() * 6.283, q = r() * s * .2; c.beginPath(); c.arc(Math.cos(a) * q, Math.sin(a) * q, s * .025 + .5, 0, 6.283); c.fill(); } }
+  c.restore();
+}
+/* ---------- mountains on the horizon: three ranges, hazier with distance ---------- */
+function paintMountains(c, W, H, d, r){
+  const ridge = (rough) => {   /* midpoint displacement, normalised to 0..1 */
+    const N = 256, a = new Array(N + 1).fill(0); a[0] = r(); a[N] = r();
+    for (let step = N, sc = 1; step > 1; step /= 2, sc *= rough) for (let i = step / 2; i < N; i += step) a[i] = (a[i - step / 2] + a[i + step / 2]) / 2 + (r() - .5) * sc;
+    const lo = Math.min(...a), hi = Math.max(...a); return a.map(v => (v - lo) / (hi - lo || 1));
+  };
+  const range = (rough, base, amp, top, bot, snow) => {
+    const span = Math.max(1, 1500 * d / W), full = ridge(rough), N = Math.round((full.length - 1) / span), ys = full.slice(0, N + 1).map(v => base - v * amp);
+    c.beginPath(); c.moveTo(0, H); ys.forEach((y, i) => c.lineTo(i / N * W, y)); c.lineTo(W, H); c.closePath();
+    const g = c.createLinearGradient(0, base - amp, 0, H); g.addColorStop(0, top); g.addColorStop(1, bot);
+    c.save(); c.fillStyle = g; c.fill(); c.clip();
+    for (let i = 0; i < N; i += 2){   /* soft light on the left-facing slopes */
+      if (ys[i + 2] === undefined || ys[i + 2] >= ys[i]) continue;
+      dab(c, i / N * W, ys[i] + (H - ys[i]) * .25, W / N * 3, (H - ys[i]) * .3, .5, '#ffffff', .05);
+    }
+    c.globalAlpha = 1;
+    if (snow){ const s = c.createLinearGradient(0, base - amp, 0, base - amp + H * .1); s.addColorStop(0, 'rgba(255,255,255,.75)'); s.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = s; c.fillRect(0, 0, W, H); }
+    c.restore();
+  };
+  range(.56, H * .62, H * .58, '#bccddb', '#dbe6ea', true);
+  range(.5, H * .86, H * .44, '#9db3be', '#c6d6d4', false);
+  range(.38, H * 1.02, H * .3, '#9cb592', '#b8cca9', false);
+  for (let x = 0; x < W; x += (6 + r() * 10) * d){   /* a soft line of trees at the foot of the hills */
+    const s = (5 + r() * 7) * d; dab(c, x, H - s * .6 - r() * H * .05, s, s * 1.2, 0, pick(['#7f9a72','#8aa57c','#96b088'], r), .9);
+  }
+  c.globalAlpha = 1;
+  const h = c.createLinearGradient(0, H * .45, 0, H); h.addColorStop(0, 'rgba(230,241,236,0)'); h.addColorStop(1, 'rgba(230,241,236,.75)');
+  c.fillStyle = h; c.fillRect(0, 0, W, H);
+}
+/* ---------- realistic clouds ----------
+   Soft, smoky cumulus: each cloud is a loose heap of puffs, filled with hundreds of soft blurred
+   dabs (one pre-made sprite per tone). Dabs near the top and the sunlit left are white, lower and
+   deeper ones turn grey-blue; tiny bright dabs make the billowy rim, faint stretched dabs trail off
+   as wisps, and the underside fades out flat. Clouds near the horizon are smaller and hazier. */
+function paintClouds(c, W, H, d, r){
+  const tones = [[255,255,255],[241,244,248],[220,227,236],[196,206,219],[172,184,201]].map(([R, G, B]) => {
+    const sp = document.createElement('canvas'); sp.width = sp.height = 64; const x = sp.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, `rgba(${R},${G},${B},1)`); g.addColorStop(.45, `rgba(${R},${G},${B},.55)`); g.addColorStop(1, `rgba(${R},${G},${B},0)`);
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64); return sp;
+  });
+  const one = (cx, cy, w, h, far) => {
+    const ow = Math.ceil(w * 1.9), oh = Math.ceil(h * 2.4), ox = ow / 2, base = oh * .74;
+    const o = document.createElement('canvas'); o.width = ow; o.height = oh; const x = o.getContext('2d');
+    const puffs = [], lobes = 2 + Math.floor(r() * 3);   /* the cloud's mass: uneven lobes on a flat base */
+    for (let l = 0; l < lobes; l++){
+      const lc = ((l + .5) / lobes - .5) * w * .8 + (r() - .5) * w * .1, lw = w * (.3 + r() * .25), lh = h * (.55 + r() * .45);
+      for (let i = 0; i < 7; i++){ const t = r() - .5, e = Math.max(.15, 1 - 4 * t * t), pr = lh * (.24 + .3 * e) * (.75 + r() * .4);
+        puffs.push([ox + lc + t * lw, base - pr * .55 - e * lh * .3 * r(), pr]); }
+    }
+    for (const [f0, f1_, cnt, min] of [[.42, .6, 5, .18], [.26, .42, 4, .1], [.24, .4, 3, .055]]){   /* cauliflower: smaller puffs on the tops of bigger ones */
+      for (const [px, py, pr] of puffs.slice()){ if (pr < h * min) continue;
+        for (let j = 0; j < cnt; j++){ const a = -Math.PI * (.06 + r() * .88), q = pr * (f0 + r() * (f1_ - f0));
+          puffs.push([px + Math.cos(a) * pr * (.72 + r() * .2), py + Math.sin(a) * pr * (.72 + r() * .2), q]); } }
+    }
+    const area = puffs.map(p => p[2] * p[2]), tot = area.reduce((a, b) => a + b, 0);
+    const pickP = () => { let u = r() * tot; for (let i = 0; i < puffs.length; i++){ if ((u -= area[i]) < 0) return puffs[i]; } return puffs[0]; };
+    const dab = (sp, px, py, rad, a, sx = 1) => { x.globalAlpha = a; x.drawImage(tones[sp], px - rad * sx, py - rad, rad * 2 * sx, rad * 2); };
+    const n = Math.min(3400, Math.max(420, Math.round(w * h / (6 * d * d))));
+    for (let i = 0; i < n; i++){   /* body: grey low and deep, white high and to the left */
+      const [px, py, pr] = pickP(), a = r() * 6.283, q = pr * Math.sqrt(r()), X = px + Math.cos(a) * q, Y = py + Math.sin(a) * q;
+      /* light: higher in the cloud, toward the sun (upper left) and on each puff's own upper-left side */
+      const hy = (base - Y) / h, lit = hy * .95 - (X - ox) / w * .3 - (Y - py) / pr * .32 - (X - px) / pr * .14 + (r() - .5) * .22;
+      dab(Math.max(0, Math.min(4, Math.round((.78 - lit) * 3.1))), X, Y, pr * (.16 + .42 * r() * r()), .26 + r() * .26);
+    }
+    for (let i = 0; i < n * .3; i++){   /* billowy, sunlit rim */
+      const [px, py, pr] = pickP(), a = -Math.PI * (.08 + r() * .84), X = px + Math.cos(a) * pr * (.8 + r() * .2), Y = py + Math.sin(a) * pr * (.8 + r() * .2);
+      dab(Y < base - h * .3 ? (a < -Math.PI * .5 ? 0 : 1) : 2, X, Y, pr * (.1 + r() * .18), .4 + r() * .3);
+    }
+    for (let i = 0; i < 40; i++){   /* wisps trailing from the base and sides */
+      const sd = r() < .5 ? -1 : 1, X = ox + sd * w * (.25 + r() * .5), Y = base - h * (r() * .35);
+      dab(r() < .5 ? 1 : 2, X, Y, h * (.12 + r() * .25), .05 + r() * .07, 2.6);
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'destination-out';   /* soft, flat underside */
+    const cut = x.createLinearGradient(0, base - h * .1, 0, base + h * .22);
+    cut.addColorStop(0, 'rgba(0,0,0,0)'); cut.addColorStop(1, 'rgba(0,0,0,1)');
+    x.fillStyle = cut; x.fillRect(0, base - h * .1, ow, oh);
+    c.save(); c.globalAlpha = 1 - far * .35; c.filter = `blur(${(.35 * d + far * .8 * d).toFixed(1)}px)`;
+    c.drawImage(o, cx - ox, cy - base); c.restore();
+  };
+  const vw = Math.max(.75, Math.min(1, W / (1200 * d))), list = [], n = Math.max(14, Math.round(W / (95 * d)));
+  for (let i = 0; i < n; i++){ const cy = H * (.12 + Math.pow(r(), 1.15) * .74); list.push([r() * W, cy, cy / H]); }
+  list.sort((p, q) => q[1] - p[1]);   /* low (far) clouds first, higher (nearer) ones over them */
+  for (const [cx, cy, far] of list){ const sc = (1.2 - far * .85) * vw, w = (r() < .25 ? 220 + r() * 160 : 90 + r() * 140) * d * sc; one(cx, cy, w, w * (.3 + r() * .12) * (1 - far * .35), far); }
+  c.globalAlpha = 1; c.filter = 'none';
+}
+/* ---------- the other garden flowers (cosmos, tulips, lavender, buttercups, forget-me-nots) ---------- */
+const FLOWERS = {daisy: {w: .34, cols: ['#fffef9']},
+                 cosmos: {w: .16, cols: ['#f2a7c0','#e88aa8','#f7c9d6','#d9668e']},
+                 tulip: {w: .14, cols: ['#e8737f','#f29aa3','#f2c94c','#e25563','#f7b7a3']},
+                 lav: {w: .13, cols: ['#9b86c9','#ad9ad8','#8a74bd']},
+                 butter: {w: .1, cols: ['#f2c94c','#f6d860']},
+                 forget: {w: .13, cols: ['#8fb4e3','#a5c4ec','#9fd3d0']}};
+function pickFlower(r){ let u = r(); for (const k in FLOWERS){ if ((u -= FLOWERS[k].w) < 0) return k; } return 'daisy'; }
+function petals(c, n, dist, rx, ry, col, r){
+  c.fillStyle = col;
+  for (let i = 0; i < n; i++){ const a = i / n * 6.283 + (r() - .5) * .2; c.save(); c.rotate(a); c.beginPath(); c.ellipse(dist, 0, rx, ry, 0, 0, 6.283); c.fill(); c.restore(); }
+}
+function flowerHead(c, type, x, y, s, sq, tilt, r, col){
+  if (type === 'daisy') return daisyHead(c, x, y, s, sq, tilt, r);
+  if (s < 5){   /* far away: just a dab of colour */
+    if (type === 'lav') dab(c, x, y - s * .6, s * .35, s * 1.1, 0, col, .95);
+    else if (type === 'forget') for (let k = 0; k < 3; k++) dab(c, x + (r() - .5) * s * 1.4, y + (r() - .5) * s * .6, s * .45, s * .4, 0, col, .95);
+    else dab(c, x, y, s * (type === 'butter' ? .55 : .85), s * .75, 0, col, .95);
+    return;
+  }
+  c.save(); c.translate(x, y);
+  if (type === 'cosmos'){
+    c.rotate(tilt); c.scale(1, sq);
+    petals(c, 8, s * .4, s * .36, s * .2, col, r);
+    c.fillStyle = 'rgba(150,40,80,.18)'; c.beginPath(); c.arc(0, 0, s * .26, 0, 6.283); c.fill();
+    c.fillStyle = '#e6b73a'; c.beginPath(); c.arc(0, 0, s * .14, 0, 6.283); c.fill();
+    c.fillStyle = 'rgba(140,90,10,.5)'; for (let k = 0; k < 6; k++){ const a = r() * 6.283; c.beginPath(); c.arc(Math.cos(a) * s * .08, Math.sin(a) * s * .08, s * .02 + .4, 0, 6.283); c.fill(); }
+  } else if (type === 'tulip'){   /* seen from the side: a closed cup */
+    c.rotate(tilt * .5); const w = s * .36, h = s * .5;
+    c.fillStyle = col; c.beginPath(); c.ellipse(0, -h * .15, w * .85, h * .95, 0, 0, 6.283); c.fill();
+    c.fillStyle = 'rgba(90,20,40,.2)'; c.fill();
+    c.fillStyle = col; c.beginPath(); c.moveTo(-w, -h * .85); c.quadraticCurveTo(-w * 1.25, h * .75, 0, h * .8); c.quadraticCurveTo(w * 1.25, h * .75, w, -h * .85);
+    c.quadraticCurveTo(w * .5, -h * .2, 0, -h); c.quadraticCurveTo(-w * .5, -h * .2, -w, -h * .85); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = Math.max(1, s * .05); c.beginPath(); c.moveTo(-w * .45, -h * .4); c.quadraticCurveTo(-w * .6, h * .3, -w * .1, h * .55); c.stroke();
+  } else if (type === 'lav'){   /* a spike of tiny florets */
+    const n = 9 + Math.floor(r() * 4);
+    for (let k = 0; k < n; k++){ const t = k / (n - 1), py = -s * .9 + t * s * 1.5, side = k % 2 ? 1 : -1;
+      dab(c, side * s * (.05 + .07 * t) + (r() - .5) * s * .04, py, s * (.07 + .07 * t), s * .11, side * .5, k % 3 ? col : '#c4b6e6', .95); }
+  } else if (type === 'butter'){
+    c.scale(1, sq); s *= .7;
+    petals(c, 5, s * .22, s * .26, s * .22, col, r);
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(-s * .12, -s * .14, s * .1, 0, 6.283); c.fill();
+    c.fillStyle = '#c99417'; c.beginPath(); c.arc(0, 0, s * .1, 0, 6.283); c.fill();
+  } else {   /* forget-me-nots: a loose cluster of small blue flowers */
+    for (let k = 0; k < 6; k++){ c.save(); c.translate((r() - .5) * s * .8, (r() - .5) * s * .5 * sq); c.scale(1, sq);
+      petals(c, 5, s * .09, s * .08, s * .07, col, r);
+      c.fillStyle = '#f6e27a'; c.beginPath(); c.arc(0, 0, s * .045, 0, 6.283); c.fill(); c.restore(); }
+  }
+  c.restore();
+}
+/* The garden is planted in drifts, like a cottage front yard: each patch is mostly one flower and
+   one colour, with a few strays mixed in. */
+function paintDaisies(c, W, H, d, r, kind){
+  const cfg = {dfar: {y0: 0, y1: 1, s0: 2.4, s1: 11, sp: 2.2, stem: 0},
+               dmid: {y0: .16, y1: 1, s0: 9, s1: 21, sp: 1.8, stem: 2.4},
+               dfront: {y0: .3, y1: 1.1, s0: 18, s1: 30, sp: 2.4, stem: 7}}[kind];
+  if (kind === 'dfar'){
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#c9d8bf'); g.addColorStop(.3, '#a9bf98'); g.addColorStop(1, '#7c976a');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < W / (5 * d); i++) dab(c, r() * W, r() * H * .05, (6 + r() * 16) * d, (3 + r() * 5) * d, 0, pick(['#b5c8a8','#a3b996','#c6d4b8'], r), .5);
+    for (let x = -20 * d; x < W; x += (30 + r() * 50) * d){   /* low rounded shrubs along the back */
+      const sw = (26 + r() * 40) * d; dab(c, x, H * .04, sw, sw * .45, 0, pick(['#8fa77f','#9bb289','#7f9a70'], r), .85);
+      dab(c, x - sw * .2, H * .03, sw * .5, sw * .22, 0, 'rgba(210,225,200,.5)', 1);
+    }
+  }
+  /* patches live on the ground plane, so they shrink and flatten with distance; one shared layout
+     for all three layers keeps the field continuous; ragged edges and strays hide the borders */
+  const hh = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const kinds = Object.keys(FLOWERS);
+  const choose = (x, y, sz) => {
+    if (r() < .25){ const type = pickFlower(r); return {type, col: pick(FLOWERS[type].cols, r)}; }
+    const u = (x - W / 2) / sz / 11 + (r() - .5) * .6, v = 48 / (sz / d) + (r() - .5) * .6;
+    let bi = 0, bj = 0, bd = 9;
+    for (let i = Math.floor(u) - 1; i <= Math.floor(u) + 1; i++) for (let j = Math.floor(v) - 1; j <= Math.floor(v) + 1; j++){
+      const dx = i + hh(i, j) - u, dy = j + hh(j + 7, i) - v, dd = dx * dx + dy * dy; if (dd < bd){ bd = dd; bi = i; bj = j; } }
+    let w = hh(bi * 3 + 1, bj * 5 + 2), type = 'daisy';
+    for (const k of kinds){ if ((w -= FLOWERS[k].w) < 0){ type = k; break; } }
+    const cols = FLOWERS[type].cols; return {type, col: cols[Math.floor(hh(bi + 11, bj - 3) * cols.length)]};
+  };
+  const greens = ['#6f8f5e','#7f9f6c','#5f7f52','#94b07f','#a7c08f'];
+  let y = H * cfg.y0;
+  c.lineCap = 'round';
+  while (y < H * cfg.y1){
+    const t = Math.max(0, (y - H * cfg.y0) / (H * (cfg.y1 - cfg.y0))), s = (cfg.s0 + (cfg.s1 - cfg.s0) * Math.pow(t, 1.25)) * d;
+    for (let x = 0; x < W; x += s * .8 * (.5 + r())){   /* grass between the rows */
+      const len = s * (1.1 + r() * 1.5);
+      c.strokeStyle = pick(greens, r); c.globalAlpha = .55 + r() * .4; c.lineWidth = Math.max(.6 * d, s * .07);
+      c.beginPath(); c.moveTo(x, y + s * .9); c.quadraticCurveTo(x + (r() - .5) * s * .4, y + s * .2, x + (r() - .5) * s * .8, y + s * .9 - len); c.stroke();
+    }
+    c.globalAlpha = 1;
+    const step = s * cfg.sp;
+    for (let x = r() * step; x < W; x += step * (.6 + r() * .9)){
+      const yy = y + (r() - .5) * s * .8, sq = Math.min(.95, .55 + .35 * t + (r() - .5) * .1), f = choose(x, yy, s), tall = f.type === 'tulip' || f.type === 'lav';
+      const top = yy - (tall ? s * .5 : 0);   /* tulips and lavender stand a little taller */
+      if (cfg.stem){
+        const st = s * cfg.stem * (tall ? 1.15 : 1), base = top + (f.type === 'lav' ? s * .6 : 0);
+        c.strokeStyle = '#6c8d5a'; c.lineWidth = Math.max(.8 * d, s * .08);
+        c.beginPath(); c.moveTo(x, base); c.quadraticCurveTo(x + (r() - .5) * s * .3, base + st * .5, x + (r() - .5) * s * .5, top + st); c.stroke();
+        if (f.type === 'tulip'){   /* long tulip leaves */
+          c.fillStyle = '#7fa06a';
+          for (const side of [-1, 1]){ c.save(); c.translate(x, top + s * 1.8); c.rotate(side * (.25 + r() * .2)); c.beginPath(); c.ellipse(0, -s * .55, s * .13, s * .7, 0, 0, 6.283); c.fill(); c.restore(); }
+        } else if (r() < .45){ c.fillStyle = '#7b9c67'; c.save(); c.translate(x, top + s * 1.5); c.rotate((r() < .5 ? -1 : 1) * (.6 + r() * .4)); c.beginPath(); c.ellipse(s * .35, 0, s * .42, s * .1, 0, 0, 6.283); c.fill(); c.restore(); }
+      }
+      flowerHead(c, f.type, x, top, s * (.85 + r() * .3), sq, (r() - .5) * .35, r, f.col);
+    }
+    y += Math.max(s * .6, 2.6 * d);
+  }
+  if (kind === 'dfar'){   /* haze toward the horizon */
+    const h = c.createLinearGradient(0, 0, 0, H * .45);
+    h.addColorStop(0, 'rgba(226,240,234,.8)'); h.addColorStop(1, 'rgba(226,240,234,0)');
+    c.fillStyle = h; c.fillRect(0, 0, W, H * .45);
+  }
+}
+const LAYERS = [['.m1','far',11],['.m2','mid',23],['.m3','near',37],['.m4','fore',53],['.napfield','foot',71],['#dClouds','clouds',83],['#dMtn','mtn',89],['#dFar','dfar',61],['#dMid','dmid',67],['#dfront','dfront',73]];
+function paintAll(only){ for (const [sel, kind, seed] of LAYERS){ if (only && !only(kind)) continue; const el = $(sel); if (!el || el.classList.contains('is-img')) continue; const cv = el.querySelector('canvas'); if (cv) paint(cv, kind, seed); } }
+
+/* ---------- put everything on the page ---------- */
+$('#dz').innerHTML = daisySymbol();
+$('#girl').innerHTML = girlSVG();
+$('#hands').innerHTML = handsSVG();
+$('#runner').innerHTML = runnerSVG();
+$('#wall').style.backgroundImage = brickTile();
+$('#wallBits').innerHTML = mossSVG() + wallVineSVG(2, 'v1', '7%') + wallVineSVG(5, 'v2', '24%') + wallVineSVG(8, 'v3', '74%') + wallVineSVG(3, 'v4', '90%')
+  + `<div class="tulips l">${tulipsSVG(12)}</div><div class="tulips r">${tulipsSVG(29)}</div>`;
+$('#sleeper').innerHTML = sleeperSVG();
+$('#napFront').innerHTML = stripSVG(41);
+$('#heroDeco').innerHTML = `<div class="vine-c l">${cornerVineSVG(4)}</div><div class="vine-c r">${cornerVineSVG(9)}</div>`;
+$('#dove').innerHTML = `<svg viewBox="0 0 150 90" aria-hidden="true" style="width:100%;display:block;overflow:visible">${doveG()}</svg>`;
+$('#bfA').innerHTML = butterfly('pink');
+$('#bfB').innerHTML = butterfly('white');
+$('#cursor .cb').innerHTML = butterfly('pink');
+/* swap in user images where given */
+for (const el of $$('[data-asset]')){ const src = ASSETS[el.dataset.asset]; if (src){ el.innerHTML = `<img src="${esc(src)}" alt="" decoding="async">`; el.classList.add('is-img'); } }
+
+/* paper grain: one small noise tile, made once */
+{ const c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d'), img = x.createImageData(180, 180), r = rng(99);
+  for (let i = 0; i < img.data.length; i += 4){ const v = r(); img.data[i] = 90; img.data[i + 1] = 68; img.data[i + 2] = 52; img.data[i + 3] = v < .5 ? v * 40 : v * 20; }
+  x.putImageData(img, 0, 0); $('#grain').style.backgroundImage = `url(${c.toDataURL()})`; }
+
+/* meadows now; the daisy field (hidden until chapter 3) a moment later so the first screen shows at once */
+paintAll(k => k[0] !== 'd');
+setTimeout(() => paintAll(k => k[0] === 'd'), 250);
+window.PAB = {R, MOBILE, ASSETS, paintAll: () => paintAll(), butterfly};
+}
+</script>
+
+<!-- Libraries (UMD builds, pinned) -->
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<script src="lib/lenis.min.js"></script>
+
+<!-- =====================================================================
+     SCRIPT 2 — MOTION. GSAP + ScrollTrigger timeline, Lenis smooth
+     scroll, eye tracking, bubbles, petals, butterflies, cursor, drag.
+     ===================================================================== -->
+<script>
+{
+const {R, MOBILE, paintAll, butterfly} = window.PAB;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const html = document.documentElement;
+const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const COARSE = matchMedia('(pointer: coarse)').matches;
+const D = MOBILE ? .5 : 1;                 /* parallax depth: halved on phones */
+const amb = {petals: 0};                   /* animated by the timeline */
+
+if (!window.gsap || !window.ScrollTrigger){
+  html.classList.add('no-gsap');
+} else {
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- Lenis smooth scroll (off for reduced motion) ---------- */
+let lenis = null;
+if (!R && window.Lenis){
+  lenis = new Lenis({lerp: .075, wheelMultiplier: .9, smoothWheel: true});
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+/* ---------- the story timeline ---------- */
+const girl = $('#girl'), hands = $('#hands'), wall = $('#wall'), runner = $('#runner');
+/* M() drops movement for reduced motion, keeping only fades */
+const M = v => { if (!R) return v; const o = {...v}; ['x','y','xPercent','yPercent','scale','rotation'].forEach(k => delete o[k]); return o; };
+const riseY = () => parseFloat(getComputedStyle(girl).bottom) + innerHeight * (MOBILE ? .12 : .04);   /* from peeking to standing */
+const girlX = () => 0;   /* she stays centre stage; change to e.g. innerWidth * .15 to move her aside */
+
+let runT;
+gsap.set('#catTail', {opacity: 0});
+const tl = gsap.timeline({
+  defaults: {ease: 'none'},
+  scrollTrigger: {
+    trigger: '#story', start: 'top top', end: 'bottom bottom', scrub: R ? true : .7, invalidateOnRefresh: true,
+    onUpdate: self => { if (R || Math.abs(self.getVelocity()) < 25) return; runner.classList.add('go'); clearTimeout(runT); runT = setTimeout(() => runner.classList.remove('go'), 240); }
+  }
+});
+
+/* chapter 1 -> 2: the wall slides away, she rises, the meadow arrives */
+tl.to(['#heroTxt', '#heroDeco'], M({opacity: 0, y: -70, duration: 1.2, ease: 'sine.in'}), 0)
+  .to('#veil', {opacity: 0, duration: 2.4}, 0);
+if (!R){
+  gsap.set('.m1', {scale: 1.08});
+  gsap.set('.m2', {yPercent: 40 * D}); gsap.set('.m3', {yPercent: 60 * D}); gsap.set('.m4', {yPercent: 90 * D});
+  tl.to('.m1', {scale: 1, duration: 3}, 0)
+    .to(wall, {yPercent: 175, duration: 2.3, ease: 'power1.inOut'}, .3)
+    .to([girl, hands], {y: riseY, x: girlX, duration: 2.4, ease: 'power1.inOut'}, .4)
+    .to(hands, {opacity: 0, duration: .6}, .3)
+    .to('#catTail', {opacity: 1, duration: .8}, .6)
+    .to(['.m2', '.m3', '.m4'], {yPercent: 0, duration: 2.5, ease: 'power1.out'}, .3)
+    .to(amb, {petals: 1, duration: 1}, 1.6);
+} else {
+  gsap.set(['.m2', '.m3', '.m4'], {opacity: 0});
+  tl.to([wall, hands, girl], {opacity: 0, duration: .8}, .2)
+    .set(girl, {y: riseY, x: girlX}, 1.05)
+    .set('#catTail', {opacity: 1}, 1.05)
+    .to(girl, {opacity: 1, duration: .8}, 1.1)
+    .to(['.m2', '.m3', '.m4'], {opacity: 1, duration: 1.2}, .6);
+}
+/* chapter 2: slow parallax drift through the meadow */
+if (!R){
+  [['.m1', 2], ['.m2', 5], ['.m3', 9], ['.m4', 15]].forEach(([s, p]) => tl.to(s, {yPercent: -p * D, duration: 3.4}, 2.8));
+  tl.to(girl, {yPercent: -3 * D, duration: 3.4}, 2.8);
+}
+/* chapter 3: crossfade to the daisy field, she runs across */
+tl.to('#daisy', {opacity: 1, duration: 1.4}, 5.6)
+  .to('#dfront', {opacity: 1, duration: 1.2}, 5.7)
+  .to(['.m1', '.m2', '.m3', '.m4'], {opacity: 0, duration: 1}, 6.6)
+  .to(girl, M({opacity: 0, x: '+=60', duration: .8}), 5.9)
+  .to(amb, {petals: 0, duration: .8}, 6.2);
+if (!R){
+  tl.fromTo(['#dFar', '#dMid'], {yPercent: 30}, {yPercent: 0, duration: 1.8, ease: 'power1.out'}, 5.6)
+    .fromTo('#dfront', {yPercent: 60}, {yPercent: 0, duration: 1.8, ease: 'power1.out'}, 5.6)
+    .fromTo(runner, {x: () => -.3 * innerWidth}, {x: () => innerWidth * 1.08, duration: 3.6}, 6.3)
+    .to(runner, {opacity: 1, duration: .3}, 6.3);
+} else {
+  tl.set(runner, {x: () => innerWidth * .55}, 6.3).to(runner, {opacity: 1, duration: .8}, 6.4);
+}
+/* chapter 3 ends: the garden sinks out of view and the sky softens to the nap scene's colour,
+   so the story hands over to the footer without a hard edge */
+tl.to('#dusk', {opacity: 1, duration: .8, ease: 'none'}, 9.6);
+/* all three rows sink by the same distance, so no row's edge ever slides out from behind another */
+if (!R) tl.to(['#dFar', '#dMid', '#dfront'], {y: () => innerHeight * .3, duration: .9, ease: 'power1.in'}, 9.6);
+tl.to({}, {duration: .3}, 11.3);
+
+/* chapter 4: the nap scene drifts in as it scrolls up */
+const napST = {trigger: '.nap', start: 'top 85%', end: 'top 10%', scrub: R ? true : .7};
+gsap.from('#sleeper', M({y: 70, opacity: 0, ease: 'power2.out', scrollTrigger: napST}));
+gsap.from('.zzz', {opacity: 0, scrollTrigger: {...napST, start: 'top 40%', end: 'top 5%'}});
+if (!R) gsap.from(['#napFront', '.napfield'], {yPercent: 25, ease: 'none', scrollTrigger: napST});
+
+/* ---------- eyes: pupils follow the cursor, she blinks ---------- */
+const irises = ['#irisL', '#irisR'].map(s => $(s)).filter(Boolean);
+if (irises.length){
+  const q = irises.map(el => ({el, eye: el.closest('.eye'), x: gsap.quickTo(el, 'x', {duration: .7, ease: 'power3.out'}), y: gsap.quickTo(el, 'y', {duration: .7, ease: 'power3.out'})}));
+  const look = (px, py) => q.forEach(o => {
+    const b = o.eye.getBoundingClientRect(), dx = px - (b.left + b.width / 2), dy = py - (b.top + b.height / 2), d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 260);
+    o.x(dx / d * 6 * m); o.y(dy / d * 5 * m);
+  });
+  addEventListener('pointermove', e => look(e.clientX, e.clientY), {passive: true});
+  if (COARSE) setInterval(() => look(Math.random() * innerWidth, Math.random() * innerHeight * .8), 3200);
+  const lids = $$('#girl .lid');
+  gsap.set(lids, {opacity: 1, scaleY: 0, transformOrigin: '50% 0%'});
+  const blink = () => gsap.to(lids, {scaleY: 1, duration: .13, ease: 'sine.in', yoyo: true, repeat: 1, onComplete: () => gsap.delayedCall(2.5 + Math.random() * 4, blink)});
+  gsap.delayedCall(1.8, blink);
+}
+
+/* ---------- sparkle canvas (bubble pops + cursor trail) ---------- */
+const fx = $('#fx'), fc = fx.getContext('2d'), FD = Math.min(devicePixelRatio || 1, 2);
+let parts = [], fxOn = false, fxLast = 0;
+const fxSize = () => { fx.width = innerWidth * FD; fx.height = innerHeight * FD; };
+fxSize();
+function star4(c, x, y, s){ const k = s * .18; c.beginPath(); c.moveTo(x, y - s); c.quadraticCurveTo(x + k, y - k, x + s, y); c.quadraticCurveTo(x + k, y + k, x, y + s); c.quadraticCurveTo(x - k, y + k, x - s, y); c.quadraticCurveTo(x - k, y - k, x, y - s); c.fill(); }
+function fxLoop(t){
+  const dt = fxLast ? Math.min(.05, (t - fxLast) / 1000) : 0; fxLast = t;
+  fc.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => (p.life += dt) < p.max);
+  for (const p of parts){ p.x += p.vx * dt; p.y += p.vy * dt; const k = 1 - p.life / p.max; fc.globalAlpha = p.a * k; fc.fillStyle = p.c; star4(fc, p.x * FD, p.y * FD, p.s * FD * (.6 + .4 * k)); }
+  if (parts.length) requestAnimationFrame(fxLoop); else { fxOn = false; fxLast = 0; fc.clearRect(0, 0, fx.width, fx.height); }
+}
+function addPart(p){ parts.push(p); if (!fxOn){ fxOn = true; requestAnimationFrame(fxLoop); } }
+function burst(x, y, size){
+  const n = R ? 4 : 9, cols = ['#F2C94C', '#ffffff', '#E8A9B0', '#9FD3D0'];
+  for (let i = 0; i < n; i++){ const a = i / n * 6.283 + Math.random() * .4, sp = 30 + Math.random() * 50;
+    addPart({x: x + Math.cos(a) * size * .3, y: y + Math.sin(a) * size * .3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: .8 + Math.random() * .5, s: 3 + Math.random() * 4, a: .95, c: cols[i % 4]}); }
+}
+
+/* ---------- soap bubbles: rise, sway, pop on click ---------- */
+const bLayer = $('#bubbles'), MAXB = MOBILE ? 6 : 12;
+let bCount = 0;
+function makeBubble(size, parent){
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'bubble'; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true');
+  b.style.width = b.style.height = size + 'px'; parent.appendChild(b); b._t = [];
+  b.addEventListener('pointerdown', e => { e.stopPropagation(); pop(b); }, {once: true});
+  return b;
+}
+function pop(b){
+  const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, r.width);
+  b._t.forEach(t => t.kill());
+  gsap.to(b, {scale: 1.35, opacity: 0, duration: .45, ease: 'power2.out', onComplete: () => { if (b.parentNode === bLayer) bCount--; b.remove(); }});
+}
+function spawnBubble(startY){
+  if (bCount >= MAXB || document.hidden) return;
+  bCount++;
+  const s = (MOBILE ? 22 : 26) + Math.random() * (MOBILE ? 38 : 60), x = Math.random() * (innerWidth - s), b = makeBubble(s, bLayer);
+  const y0 = startY ?? innerHeight + s, dur = (14 + Math.random() * 10) * (y0 + s + 40) / (innerHeight + 2 * s + 40);
+  gsap.set(b, {x, y: y0, opacity: 0});
+  b._t = [
+    gsap.to(b, {y: -s - 40, duration: dur, ease: 'none', onComplete: () => { b._t.forEach(t => t.kill()); b.remove(); bCount--; }}),
+    gsap.to(b, {opacity: 1, duration: 2}),
+    gsap.to(b, {x: x + (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 40), duration: 3 + Math.random() * 2, ease: 'sine.inOut', yoyo: true, repeat: -1})
+  ];
+}
+if (!R){
+  for (let i = 0; i < (MOBILE ? 3 : 5); i++) spawnBubble(innerHeight * (.3 + Math.random() * .6));
+  const loop = () => { spawnBubble(); gsap.delayedCall((scrollY < innerHeight * 1.6 ? 1.2 : 5.5) + Math.random() * 1.5, loop); };
+  gsap.delayedCall(1.5, loop);
+} else {
+  /* reduced motion: a few still bubbles in the hero that still pop */
+  [[12, 46, 54], [80, 30, 40], [86, 58, 64], [20, 20, 30]].forEach(([l, t, s]) => {
+    const b = makeBubble(s, $('#heroTxt').parentNode); b.classList.add('still'); b.style.left = l + '%'; b.style.top = t + '%'; b.style.zIndex = 14;
+  });
+}
+
+/* ---------- drifting butterflies ---------- */
+if (!R){
+  const fl = $('#flutter');
+  const fly = (el, delay) => {
+    const W = innerWidth, H = innerHeight, ltr = Math.random() < .5, y0 = H * (.12 + Math.random() * .6), dur = 20 + Math.random() * 12;
+    gsap.set(el, {x: ltr ? -80 : W + 80, y: y0, rotation: ltr ? 70 : -70, scale: .7 + Math.random() * .6});
+    gsap.to(el, {x: ltr ? W + 80 : -80, duration: dur, delay, ease: 'none', onComplete: () => fly(el, 2 + Math.random() * 8)});
+    gsap.to(el, {y: y0 + (Math.random() - .5) * H * .3, duration: dur, delay, ease: 'sine.inOut'});
+  };
+  for (let i = 0; i < (MOBILE ? 2 : 3); i++){
+    const el = document.createElement('div'); el.className = 'flyer'; el.innerHTML = butterfly(i % 2 ? 'white' : 'pink'); fl.appendChild(el);
+    gsap.to(el.firstElementChild, {y: -16, duration: 1.6 + i * .3, yoyo: true, repeat: -1, ease: 'sine.inOut'});
+    fly(el, 1 + i * 6);
+  }
+}
+
+/* ---------- falling petals (meadow chapter only) ---------- */
+const pc = $('#petals'), pctx = pc.getContext('2d'), PN = R ? 0 : (MOBILE ? 14 : 36), PD = Math.min(devicePixelRatio || 1, 1.5);
+let pW = 0, pH = 0, petals = [], storyOn = true, pClear = true;
+const pSize = () => { pW = pc.offsetWidth; pH = pc.offsetHeight; pc.width = pW * PD; pc.height = pH * PD; };
+const newPetal = top => ({x: Math.random() * pW, y: top ? -20 : Math.random() * pH, s: 5 + Math.random() * 7, r: Math.random() * 6.28, vr: (Math.random() - .5) * 1.2, vy: 18 + Math.random() * 26, sw: 10 + Math.random() * 24, ph: Math.random() * 6.28, c: ['#E8A9B0', '#F4D9D6', '#f2b6bf', '#fbe6e3'][Math.floor(Math.random() * 4)]});
+pSize();
+for (let i = 0; i < PN; i++) petals.push(newPetal(false));
+new IntersectionObserver(([e]) => { storyOn = e.isIntersecting; }).observe($('#story'));
+gsap.ticker.add((time, dtMs) => {
+  if (!PN || !storyOn) return;
+  if (amb.petals < .01){ if (!pClear){ pctx.clearRect(0, 0, pc.width, pc.height); pClear = true; } return; }
+  pClear = false;
+  const d = Math.min(.05, dtMs / 1000);
+  pctx.setTransform(PD, 0, 0, PD, 0, 0); pctx.clearRect(0, 0, pW, pH); pctx.globalAlpha = amb.petals * .85;
+  for (const p of petals){
+    p.y += p.vy * d; p.ph += d * .8; p.r += p.vr * d;
+    if (p.y > pH + 20) Object.assign(p, newPetal(true));
+    pctx.save(); pctx.translate(p.x + Math.sin(p.ph) * p.sw, p.y); pctx.rotate(p.r); pctx.scale(1, Math.abs(Math.sin(p.ph * 1.3)) * .6 + .4);
+    pctx.fillStyle = p.c; pctx.beginPath(); pctx.ellipse(0, 0, p.s, p.s * .55, 0, 0, 6.283); pctx.fill(); pctx.restore();
+  }
+});
+
+/* ---------- butterfly cursor with a faint sparkle trail ---------- */
+if (FINE){
+  html.classList.add('has-cursor');
+  const cur = $('#cursor');
+  let tx = -100, ty = -100, cx = -100, cy = -100, seen = false, lastTrail = 0;
+  addEventListener('pointermove', e => {
+    tx = e.clientX; ty = e.clientY;
+    if (!seen){ seen = true; cx = tx; cy = ty; cur.style.opacity = 1; }
+    const now = performance.now();
+    if (!R && now - lastTrail > 45){ lastTrail = now;
+      addPart({x: cx + (Math.random() - .5) * 10, y: cy + 10 + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 12, vy: 10 + Math.random() * 14, life: 0, max: .7 + Math.random() * .4, s: 1.6 + Math.random() * 2.4, a: .6, c: Math.random() < .5 ? '#F2C94C' : '#E8A9B0'}); }
+  }, {passive: true});
+  document.addEventListener('mouseleave', () => { seen = false; cur.style.opacity = 0; });
+  document.addEventListener('pointerover', e => cur.classList.toggle('big', !!e.target.closest('a,button,.bubble')));
+  gsap.ticker.add(() => {
+    const k = R ? 1 : .22, px = cx; cx += (tx - cx) * k; cy += (ty - cy) * k;
+    const tilt = Math.max(-25, Math.min(25, (cx - px) * 1.6));
+    cur.style.transform = `translate3d(${cx}px,${cy}px,0) rotate(${tilt}deg)`;
+  });
+}
+
+/* ---------- keep things right when the window changes ---------- */
+let lastW = innerWidth, rt;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+  if (Math.abs(innerWidth - lastW) > 40){ lastW = innerWidth; paintAll(); $('#napFront').innerHTML = stripSVG(41); }
+  pSize(); fxSize(); ScrollTrigger.refresh();
+}, 250); });
+if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+}
+}
+</script>
+<script>
+/* added: hand-off to the portfolio when shown inside it */
+(function(){
+  document.getElementById('enterBtn').addEventListener('click',function(e){
+    if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'pab-enter'},'*');}
+  });
+})();
+</script>
+</body>
+</html>

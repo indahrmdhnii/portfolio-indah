@@ -1682,3 +1682,11 @@ img.hero-photo-heart { width: 50px; height: 50px; }
 .snap-fab:focus-visible { outline:none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #C2607A, 0 8px 18px rgba(139,90,101,.25); }
 @media (max-width: 640px) { .snap-fab { left:12px; bottom:72px; width:50px; height:50px; } .snap-fab img { width:34px; height:34px; } }
 .play-grid-snap { grid-template-columns: minmax(0, 760px); margin-top: 1.75rem; }
+/* ---------- Opening animation (Peek-a-Bloom) ---------- */
+.intro-overlay { position: fixed; inset: 0; z-index: 9999; background: #F4D9D6; transition: opacity .7s ease, transform .7s ease; }
+.intro-overlay.intro-leave { opacity: 0; transform: scale(1.03); pointer-events: none; }
+.intro-frame { width: 100%; height: 100%; border: 0; display: block; }
+.intro-skip, .intro-skip:focus { position: absolute; top: 16px; right: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.9); background: rgba(255,255,255,.72); color: #9c4656; font-weight: 700; font-size: .88rem; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 16px -8px rgba(156,70,86,.45); outline: none; transition: transform .25s ease, background .2s; }
+.intro-skip:hover { transform: translateY(-2px); background: #fff; }
+.intro-skip:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #C2607A; }
+.intro-overlay { z-index: 2147483000; }
