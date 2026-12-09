@@ -189,6 +189,13 @@ html.has-cursor #cursor{display:block}
 .skip-intro{position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;z-index:200;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.9);background:rgba(255,255,255,.72);color:#9c4656;font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 16px -8px rgba(156,70,86,.45);transition:transform .25s,background .2s}
 .skip-intro:hover{transform:translateY(-2px);background:#fff}
 .skip-intro:focus-visible{outline:3px solid #C2607A;outline-offset:2px}
+.sound-intro{position:fixed;top:max(16px,env(safe-area-inset-top));right:150px;z-index:200;width:38px;height:38px;border-radius:999px;display:grid;place-items:center;padding:0;cursor:pointer;border:1.5px solid rgba(255,255,255,.9);background:rgba(255,255,255,.72);color:#9c4656;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 16px -8px rgba(156,70,86,.45);transition:transform .25s,background .2s}
+.sound-intro:hover{transform:translateY(-2px);background:#fff}
+.sound-intro:focus-visible{outline:3px solid #C2607A;outline-offset:2px}
+.sound-intro svg{width:19px;height:19px}
+.spark{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);will-change:transform,opacity}
+.spark svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 6px rgba(247,183,51,.75))}
+.spark-ring{position:fixed;left:0;top:0;z-index:9998;pointer-events:none;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2px solid rgba(247,183,51,.85);box-shadow:0 0 12px rgba(247,183,51,.6),inset 0 0 8px rgba(255,255,255,.9)}
 /* ---- added: "enter the portfolio" button on the last (nap) scene ---- */
 .enter{position:absolute;left:50%;top:22%;translate:-50% 0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .enter p{margin:0;font:700 clamp(24px,3.4vw,40px)/1.1 var(--script);color:var(--rose-ink)}
@@ -301,6 +308,7 @@ html.has-cursor #cursor{display:block}
 <div id="bubbles" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="grain" aria-hidden="true"></div>
+<button type="button" class="sound-intro" id="soundBtn" aria-pressed="false" aria-label="Turn click sounds off" title="Turn click sounds off"></button>
 <a class="skip-intro" id="skipBtn" href="../">Skip intro <span aria-hidden="true">→</span></a>
 <div id="cursor" aria-hidden="true"><div class="cb"></div></div>
 
@@ -1286,11 +1294,82 @@ if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
 <script>
 /* added: hand-off to the portfolio */
 (function(){
+
+  /* click sounds: the same cute synth as the portfolio, sharing its mute setting */
+  var KEY='soundMuted', muted=false;
+  try{muted=localStorage.getItem(KEY)==='true';}catch(err){}
+  var ctx=null;
+  function ac(){
+    if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC();}
+    if(ctx.state==='suspended')ctx.resume();
+    return ctx;
+  }
+  function note(c,freq,o){
+    o=o||{};var t=c.currentTime+(o.at||0),dur=o.dur||0.14;
+    var osc=c.createOscillator(),g=c.createGain();
+    osc.type=o.type||'sine';
+    osc.frequency.setValueAtTime(freq,t);
+    osc.frequency.exponentialRampToValueAtTime(freq*(o.glide||1.5),t+dur*0.6);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(o.vol||0.12,t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(g).connect(c.destination);osc.start(t);osc.stop(t+dur+0.02);
+  }
+  var SCALE=[523.25,587.33,659.25,783.99,880,1046.5];
+  function pick(){return SCALE[Math.floor(Math.random()*SCALE.length)];}
+  function play(kind,force){
+    if(muted&&!force)return;var c=ac();if(!c)return;
+    if(kind==='tap'){note(c,pick()*1.5,{dur:0.06,vol:0.04,glide:1.2});}
+    else if(kind==='chime'){note(c,659.25,{dur:0.16,type:'triangle',glide:1.01,vol:0.09});note(c,987.77,{at:0.08,dur:0.22,type:'triangle',glide:1.01,vol:0.08});}
+    else{note(c,pick(),{dur:0.13,glide:1.6,vol:0.11});note(c,pick()*2,{at:0.02,dur:0.08,type:'triangle',glide:1.2,vol:0.03});}
+  }
+
+  /* click sparkles (intro only): a little burst of twinkling stars */
+  var SPARK_COLORS=['#F7B733','#FFD45C','#E8789A','#FFFFFF','#F2A33A','#D9577A'];
+  var STAR='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.9 6.6 4.5 10.6 12 12-7.5 1.4-11.1 5.4-12 12-.9-6.6-4.5-10.6-12-12C7.5 10.6 11.1 6.6 12 0z"/></svg>';
+  function sparkle(x,y){
+    if(!document.body.animate)return;
+    var ring=document.createElement('div');ring.className='spark-ring';document.body.appendChild(ring);
+    ring.animate([{transform:'translate('+x+'px,'+y+'px) scale(.2)',opacity:1},{transform:'translate('+x+'px,'+y+'px) scale(1.3)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=function(){ring.remove();};
+    var n=10;
+    for(var i=0;i<n;i++){
+      var el=document.createElement('div');el.className='spark';
+      var size=11+Math.random()*13;el.style.setProperty('--s',size+'px');
+      el.style.color=SPARK_COLORS[i%SPARK_COLORS.length];el.innerHTML=STAR;
+      document.body.appendChild(el);
+      var a=(i/n)*Math.PI*2+Math.random()*0.5,d=34+Math.random()*42;
+      var dx=Math.cos(a)*d,dy=Math.sin(a)*d,rot=(Math.random()-.5)*240;
+      el.animate([
+        {transform:'translate('+x+'px,'+y+'px) scale(0) rotate(0deg)',opacity:1},
+        {transform:'translate('+(x+dx*.7)+'px,'+(y+dy*.7)+'px) scale(1.15) rotate('+rot*.6+'deg)',opacity:1,offset:.45},
+        {transform:'translate('+(x+dx)+'px,'+(y+dy+10)+'px) scale(0) rotate('+rot+'deg)',opacity:0}
+      ],{duration:650+Math.random()*350,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=(function(e){return function(){e.remove();};})(el);
+    }
+  }
+  addEventListener('pointerdown',function(e){
+    if(e.button!==0)return;var el=e.target;
+    sparkle(e.clientX,e.clientY);
+    if(el.closest&&el.closest('#soundBtn'))return;
+    play(el.closest&&el.closest('a,button')?'pop':'tap');
+  },{passive:true});
+  var soundBtn=document.getElementById('soundBtn');
+  var ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+  var OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>';
+  function paint(){
+    soundBtn.innerHTML=muted?OFF:ON;
+    var label=muted?'Turn click sounds on':'Turn click sounds off';
+    soundBtn.setAttribute('aria-label',label);soundBtn.title=label;soundBtn.setAttribute('aria-pressed',String(muted));
+  }
+  paint();
+  soundBtn.addEventListener('click',function(){
+    muted=!muted;try{localStorage.setItem(KEY,String(muted));}catch(err){}
+    paint();if(!muted)play('chime',true);
+  });
   function enter(e){
     if(e) e.preventDefault();
     var url='../';
     try{sessionStorage.setItem('splashSeen','1');}catch(err){url='../?entered=1';}
-    location.replace(url);
+    setTimeout(function(){location.replace(url);},muted?0:180);
   }
   document.getElementById('enterBtn').addEventListener('click',enter);
   document.getElementById('skipBtn').addEventListener('click',enter);
