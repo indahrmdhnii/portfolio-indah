@@ -15,7 +15,6 @@ import ClickSounds from './components/fx/ClickSounds'
 import ScrollProgress from './components/fx/ScrollProgress'
 import Highlights from './components/section/Highlights'
 import DaisyMusic from './components/fx/DaisyMusic'
-import IntroOverlay from './components/IntroOverlay'
 import PhotoboothButton from './components/fx/PhotoboothButton'
 import { SplashContext } from './contexts/SplashContext'
 import './App.css'
@@ -117,18 +116,7 @@ function HomePage() {
   )
 }
 
-// The opening animation plays once per browser visit (not for people who prefer reduced motion,
-// and not when they arrive from the animation's own "enter" link)
-const shouldShowIntro = () => {
-  try {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
-    if (new URLSearchParams(window.location.search).has('entered')) return false;
-    if (sessionStorage.getItem('splashSeen') === '1') return false;
-  } catch {
-    /* storage unavailable: just show it */
-  }
-  return true;
-};
+// The opening animation (public/intro) is its own page now: index.html sends first-time visitors there.
 
 // The "analyzing the data…" splash now plays on the way to the Contact page, once per visit
 const contactSplashSeen = () => {
@@ -143,21 +131,11 @@ const contactSplashSeen = () => {
 function AppContent() {
   const { isDarkMode } = useDarkMode();
   const location = useLocation();
-  const [introVisible, setIntroVisible] = useState(shouldShowIntro);
   const [contactSplash, setContactSplash] = useState(false);
 
-  const handleIntroDone = () => {
-    try {
-      sessionStorage.setItem('splashSeen', '1');
-    } catch {
-      /* storage unavailable */
-    }
-    setIntroVisible(false);
-  };
-
   useEffect(() => {
-    if (location.pathname === '/contact' && !introVisible && !contactSplashSeen()) setContactSplash(true);
-  }, [location.pathname, introVisible]);
+    if (location.pathname === '/contact' && !contactSplashSeen()) setContactSplash(true);
+  }, [location.pathname]);
 
   const handleContactSplashDone = () => {
     try {
@@ -170,15 +148,14 @@ function AppContent() {
 
 
   return (
-    <SplashContext.Provider value={!introVisible}>
-      {introVisible && <IntroOverlay onDone={handleIntroDone} />}
+    <SplashContext.Provider value={true}>
       {contactSplash && <SplashScreen onDone={handleContactSplashDone} />}
       <RevealObserver />
       <ClickSparkles />
       <ClickSounds />
       <ScrollProgress />
-      {!introVisible && <PhotoboothButton />}
-      {!introVisible && <DaisyMusic />}
+      <PhotoboothButton />
+      <DaisyMusic />
       <Navigation />
       <div className="app transition-colors duration-300" style={{ backgroundColor: isDarkMode ? '#4E3945' : undefined }}>
         <a

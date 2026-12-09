@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // First visit to the home page: open with the Peek-a-Bloom intro (its own full page, public/intro)
+      try {
+        var h = location.hash;
+        if ((h === '' || h === '#' || h === '#/') && !/[?&]entered\b/.test(location.search) &&
+            !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) &&
+            sessionStorage.getItem('splashSeen') !== '1') {
+          location.replace('intro/index.html');
+        }
+      } catch (e) { /* storage blocked: just show the portfolio */ }
+    </script>
     <meta name="description" content="Indah Ramadhani — Business Analyst & Business Development for digital business. Analyze like a skeptic. Build like a believer." />
     <title>Indah Ramadhani</title>
     <!-- Hide the handwritten text for a moment until its web fonts are ready (removed in main.tsx, max 1.5s) -->
