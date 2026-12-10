@@ -489,6 +489,9 @@ function sleeperSVG(){   /* curled up asleep, paws tucked under, tail wrapped ro
     <path d="M200 200C250 180 330 176 400 196" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".8"/>
     <path d="M462 232C484 282 384 298 256 290" fill="none" stroke="${FUR_LINE}" stroke-width="42" stroke-linecap="round"/>
     <path d="M462 232C484 282 384 298 256 290" fill="none" stroke="#fbf8f7" stroke-width="38" stroke-linecap="round"/>
+    <clipPath id="sleeperBody"><path d="${fluff(310, 236, 160, 72, 40, .07, rng(9))}"/></clipPath>
+    <g clip-path="url(#sleeperBody)"><path d="${fluff(444, 232, 30, 28, 14, .12, rng(12))}" fill="#fbf8f7"/>
+      <path d="M432 214q3 6 1 13M448 210q4 7 2 14M440 238q3 6 1 12" fill="none" stroke="#e6dcd9" stroke-width="2" stroke-linecap="round"/></g>
     <g transform="translate(26 26) scale(.62)">${catHead({asleep: true})}</g>
     ${bow(150, 270, .62, 4)}</svg>`;
 }
