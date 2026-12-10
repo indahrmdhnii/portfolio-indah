@@ -1694,3 +1694,10 @@ img.hero-photo-heart { width: 50px; height: 50px; }
 @media (max-width: 640px) { .play-grid-snap { margin-top: 2.5rem; } }
 .play-grid-snap { margin-top: 4.5rem; }
 @media (max-width: 640px) { .play-grid-snap { margin-top: 3.5rem; } }
+
+/* ---------- Petal Pals: Indah in twin braids peeking over the card ---------- */
+/* the title keeps its usual colour instead of turning pink on hover or tap */
+[data-project="petal-pals"] .project-title, [data-project="petal-pals"] .group:hover .project-title { color: rgb(139, 90, 101) !important; }
+.dark [data-project="petal-pals"] .project-title, .dark [data-project="petal-pals"] .group:hover .project-title { color: #F3F4F6 !important; }
+.mascot-peek.mascot-petal-pals { filter: drop-shadow(0 10px 12px rgba(156, 70, 86, 0.25)); width: 72px; top: -62px; right: -6px; }
+@media (min-width: 768px) { .mascot-peek.mascot-petal-pals { width: 96px; top: -90px; right: -18px; } }

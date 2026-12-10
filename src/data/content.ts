@@ -7,6 +7,8 @@ import lintasTrip from '../assets/lintas/trip.webp';
 import lintasSearch from '../assets/lintas/search.webp';
 import lintasSplash from '../assets/lintas/splash.webp';
 import lintasLogo from '../assets/projects/lintas.webp';
+import petalpalsLogo from '../assets/projects/petalpals.webp';
+import ppIndah from '../assets/petalpals/indah.webp';
 import boteenIdea from '../assets/boteen/idea.webp';
 import boteenGraduate from '../assets/boteen/graduate.webp';
 import boteenBusiness from '../assets/boteen/business.webp';
@@ -229,6 +231,28 @@ export const projects: Project[] = [
       { en: 'HKI', id: 'HKI' },
     ],
     preview: { shots: [lintasSplash, lintasHome, lintasRoutes, lintasTrip, lintasSearch] },
+  },
+  {
+    title: 'Petal Pals',
+    monogram: 'Pp',
+    logo: petalpalsLogo,
+    status: 'live',
+    role: { en: 'Game Designer & Developer', id: 'Game Designer & Developer' },
+    description: {
+      en: 'A cozy 3D virtual-friend game that runs right in the browser: pick a friend, dress them up, feed them, play ball, tuck them into bed, and say hi to their cat.',
+      id: 'Game 3D virtual friend yang nyaman dan bisa langsung dimainkan di browser: pilih teman, dandani, kasih makan, main bola, tidurkan, dan sapa kucingnya.',
+    },
+    tags: [
+      { en: '3D Game', id: 'Game 3D' },
+      { en: 'WebGL', id: 'WebGL' },
+      { en: 'Character Design', id: 'Desain Karakter' },
+      { en: 'Interactive', id: 'Interaktif' },
+    ],
+    url: 'petal-pals/index.html',
+    urlText: { en: 'Play Petal Pals', id: 'Main Petal Pals' },
+    mascots: [
+      { src: ppIndah, alt: { en: 'Indah in twin braids and a pink flower dress', id: 'Indah berkepang dua dengan dress bunga pink' } },
+    ],
   },
 ];
 

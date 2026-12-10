@@ -428,11 +428,11 @@ const Projects = () => {
             {currentProjects.map((project, index) => {
               const status = statusStyle[project.status];
               return (
-              <div key={project.title} data-reveal="up" style={{ ['--i' as string]: index }} className={`h-full ${project.mascots ? 'relative has-mascot' : ''}`}>
+              <div key={project.title} data-reveal="up" data-project={project.title.toLowerCase().replace(/\s+/g, '-')} style={{ ['--i' as string]: index }} className={`h-full ${project.mascots ? 'relative has-mascot' : ''}`}>
               {project.mascots && (
                 <img
                   key={mascotPose[project.title] ?? 0}
-                  className={`mascot-peek mascot-${project.title.toLowerCase()}`}
+                  className={`mascot-peek mascot-${project.title.toLowerCase().replace(/\s+/g, '-')}`}
                   src={project.mascots[mascotPose[project.title] ?? 0].src}
                   alt={t(project.mascots[mascotPose[project.title] ?? 0].alt)}
                   loading="lazy"
@@ -453,7 +453,7 @@ const Projects = () => {
                     )}
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <CardTitle className="text-xl dark:text-gray-100 transition-colors group-hover:!text-pink-500 dark:group-hover:!text-pink-400">
+                        <CardTitle className="project-title text-xl dark:text-gray-100 transition-colors group-hover:!text-pink-500 dark:group-hover:!text-pink-400">
                           {project.title}
                         </CardTitle>
                         <span className={`status-pill ${project.status === 'live' || project.status === 'development' ? 'pulse' : ''}`} style={{ backgroundColor: status.bg, color: status.fg, ['--dot' as string]: status.dot }}>
@@ -487,7 +487,7 @@ const Projects = () => {
                       </Badge>
                     ))}
                   </div>
-                  {project.mascots && (
+                  {project.mascots && project.mascots.length > 1 && (
                     <div className="mascot-strip">
                       <p className="mascot-strip-label">{t(ui.projects.meetMascot).replace('{name}', project.mascotName ? t(project.mascotName) : (lang === 'id' ? 'maskotnya' : 'the mascot'))}</p>
                       <div className="mascot-strip-row">
