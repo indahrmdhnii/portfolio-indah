@@ -9,6 +9,9 @@ import lintasSplash from '../assets/lintas/splash.webp';
 import lintasLogo from '../assets/projects/lintas.webp';
 import petalpalsLogo from '../assets/projects/petalpals.webp';
 import ppIndah from '../assets/petalpals/indah.webp';
+import ppSnowy from '../assets/petalpals/snowy.webp';
+import ppArya from '../assets/petalpals/arya.webp';
+import ppOyen from '../assets/petalpals/oyen.webp';
 import boteenIdea from '../assets/boteen/idea.webp';
 import boteenGraduate from '../assets/boteen/graduate.webp';
 import boteenBusiness from '../assets/boteen/business.webp';
@@ -127,6 +130,8 @@ export interface Project {
   mascots?: { src: string; alt: L }[];
   /** Who the mascot is, for the "Meet ..." label (defaults to "the mascot") */
   mascotName?: L;
+  /** Optional full label above the pose thumbnails, replacing "Meet {name}: tap a pose" */
+  mascotLabel?: L;
 }
 
 export const projects: Project[] = [
@@ -250,8 +255,13 @@ export const projects: Project[] = [
     ],
     url: 'petal-pals/index.html',
     urlText: { en: 'Play Petal Pals', id: 'Main Petal Pals' },
+    mascotName: { en: 'the gang', id: 'gengnya' },
+    mascotLabel: { en: 'Meet the gang: tap a friend', id: 'Kenalan sama gengnya: pilih temannya' },
     mascots: [
       { src: ppIndah, alt: { en: 'Indah in twin braids and a pink flower dress', id: 'Indah berkepang dua dengan dress bunga pink' } },
+      { src: ppSnowy, alt: { en: 'Snowy, the white cat', id: 'Snowy, si kucing putih' } },
+      { src: ppArya, alt: { en: 'Arya in a star tee', id: 'Arya dengan kaos bintang' } },
+      { src: ppOyen, alt: { en: 'Oyen, the ginger cat', id: 'Oyen, si kucing oren' } },
     ],
   },
 ];

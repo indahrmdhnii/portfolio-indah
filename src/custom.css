@@ -1701,3 +1701,8 @@ img.hero-photo-heart { width: 50px; height: 50px; }
 .dark [data-project="petal-pals"] .project-title, .dark [data-project="petal-pals"] .group:hover .project-title { color: #F3F4F6 !important; }
 .mascot-peek.mascot-petal-pals { filter: drop-shadow(0 10px 12px rgba(156, 70, 86, 0.25)); width: 72px; top: -62px; right: -6px; }
 @media (min-width: 768px) { .mascot-peek.mascot-petal-pals { width: 96px; top: -90px; right: -18px; } }
+/* the gang strip in Petal Pals pink */
+[data-project="petal-pals"] .mascot-strip-label { color: #C2607A; }
+[data-project="petal-pals"] .mascot-thumb { background: radial-gradient(circle at 40% 30%, #FFFFFF, #FDE3EA); border-color: rgba(194, 96, 122, 0.25); box-shadow: 0 3px 0 rgba(194, 96, 122, 0.18); }
+[data-project="petal-pals"] .mascot-thumb.active { border-color: #C2607A; box-shadow: 0 0 0 3px rgba(194, 96, 122, 0.2), 0 3px 0 rgba(194, 96, 122, 0.3); }
+[data-project="petal-pals"] .mascot-thumb:focus-visible { outline-color: #C2607A; }

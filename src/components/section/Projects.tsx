@@ -489,7 +489,7 @@ const Projects = () => {
                   </div>
                   {project.mascots && project.mascots.length > 1 && (
                     <div className="mascot-strip">
-                      <p className="mascot-strip-label">{t(ui.projects.meetMascot).replace('{name}', project.mascotName ? t(project.mascotName) : (lang === 'id' ? 'maskotnya' : 'the mascot'))}</p>
+                      <p className="mascot-strip-label">{project.mascotLabel ? t(project.mascotLabel) : t(ui.projects.meetMascot).replace('{name}', project.mascotName ? t(project.mascotName) : (lang === 'id' ? 'maskotnya' : 'the mascot'))}</p>
                       <div className="mascot-strip-row">
                         {project.mascots.map((pose, poseIndex) => (
                           <button
