@@ -5207,7 +5207,7 @@ function buildOutfit(id, g, K, sk){
 function buildShoe(id, foot, side, sk, g){
   const boy = g === 'm';
   const add2 = n => foot.add(n), M = (c, o) => mat(c, o);
-  const sole = (c = '#ffffff', h = .06) => add2(new Node(G.box(.25, h, .4, .03), M(c, {o: .01})).at(0, h / 2, .05));
+  const sole = (c = '#ffffff', h = .06, w = 1) => add2(new Node(G.lathe([[0, h], [.9, h], [1, h * .55], [.94, h * .1], [0, 0]], 28, 'sole' + h), M(c, {o: .01})).at(0, 0, .05).sc(.125 * w, 1, .2 * w));
   const up = (c, sy = .11, t) => add2(new Node(G.sph(14), M(c, {t})).at(0, .1, .06).sc(.13, sy, .2));
   switch (id){
   case 'kets': sole(); up(boy ? '#4f7fa8' : '#f08fa5'); add2(new Node(G.sph(10), M('#fff')).at(0, .09, .2).sc(.1, .07, .08)); add2(new Node(G.box(.12, .02, .1, .01), M('#fff', {o: .005})).at(0, .19, .08).rot(-.4, 0, 0)); break;
@@ -5217,7 +5217,7 @@ function buildShoe(id, foot, side, sk, g){
   case 'bot': sole('#6b4a3a', .06); up('#c99a6b', .12); add2(new Node(G.lathe([[.13, .48], [.15, .46], [.14, .1], [.12, .08]], 18, 'boot'), M('#c99a6b')).at(0, 0, 0));
     add2(new Node(G.lathe([[.15, .06], [.18, .04], [.18, -.04], [.15, -.06], [.12, 0]], 18, 'fur'), M('#fff6ea', {o: .01})).at(0, .48, 0)); break;
   case 'sandal': add2(new Node(G.sph(12), M(sk.c)).at(0, .08, .06).sc(.11, .07, .18)); sole('#c99a6b', .04); add2(new Node(G.box(.24, .03, .05, .014), M(boy ? '#4f7fa8' : '#f08fa5', {o: .006})).at(0, .12, .1)); add2(new Node(G.box(.24, .03, .05, .014), M(boy ? '#4f7fa8' : '#f08fa5', {o: .006})).at(0, .1, -.06)); break;
-  case 'kelinci': up('#ffffff', .13); add2(new Node(G.sph(10), M('#f4b6c2')).at(0, .14, .25).sc(.03)); [-1, 1].forEach(k => add2(new Node(G.sph(10), M('#ffffff')).at(k * .06, .3, .06).sc(.04, .12, .03).rot(.3, 0, k * .3))); sole('#f4c3cb', .03); break;
+  case 'kelinci': up('#ffffff', .13); add2(new Node(G.sph(10), M('#f4b6c2')).at(0, .14, .25).sc(.03)); [-1, 1].forEach(k => add2(new Node(G.sph(10), M('#ffffff')).at(k * .06, .3, .06).sc(.04, .12, .03).rot(.3, 0, k * .3))); sole('#f4c3cb', .03, .8); break;
   case 'basket': sole('#ffffff', .07); up('#c0453f', .13); add2(new Node(G.lathe([[.13, .34], [.15, .32], [.14, .1], [.12, .08]], 18, 'hi'), M('#c0453f')));
     add2(new Node(G.sph(10), M('#fff', {o: .006})).at(side * .14, .2, 0).sc(.012, .05, .05)); break;
   case 'pantofel': add2(new Node(G.box(.24, .04, .4, .02), M('#5a3826', {o: .01})).at(0, .02, .05)); up('#1f1c22', .09); add2(new Node(G.sph(8), M('#3a3540', {o: 0})).at(0, .15, .14).sc(.06, .02, .04)); break;
