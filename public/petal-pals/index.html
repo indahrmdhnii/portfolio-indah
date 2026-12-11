@@ -88,6 +88,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-o
 .card.own .p{color:var(--sageD)}
 .card .n{position:absolute;top:6px;right:8px;background:var(--rose);color:#fff;border-radius:999px;min-width:24px;padding:0 6px;font-size:13px;line-height:22px}
 .card .n.z{background:#cdbdb8}
+.grid .card{touch-action:manipulation}
 .card .buy{border:0;background:#fde8ec;color:var(--rose);border-radius:999px;padding:4px 10px;font-weight:600;display:flex;gap:3px;align-items:center;min-height:32px}
 .card .buy svg,.card .buy .ic{width:14px;height:14px}
 .swatch{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
@@ -5789,6 +5790,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;',
 function drawPane(){
   const p = $('#pane'), l = st.look[st.g], nm = esc(st.name[st.g]);
   const P = $('#panel'); P.className = 'panel ' + (st.room === 'lemari' ? 'sheet2 side' : st.room === 'dapur' ? 'sheet2' : 'bare');
+  if (st.room !== 'lemari') delete p.dataset.k;
   if (st.room === 'ruang'){
     p.innerHTML = `<div class="acts"><button class="big" id="pet">Pat</button><button class="big alt" id="play">Play ball</button><button class="big alt" id="cat">Say hi to ${CATNAME[st.g]}</button></div>`;
     $('#pet').addEventListener('click', pet); $('#play').addEventListener('click', playBall); $('#cat').addEventListener('click', petCat);
@@ -5803,9 +5805,11 @@ function drawPane(){
     if (st.cat === 'hc' || st.cat === 'skin'){ const arr = st.cat === 'hc' ? HCOL : SKIN;
       body = `<div class="row">${arr.map(c => `<button class="swatch ${l[st.cat] === c.id ? 'on' : ''}" style="background:${c.c}" data-sw="${c.id}" aria-label="Colour ${arr.indexOf(c) + 1}"></button>`).join('')}</div><p class="hint">Free, change it as often as you like.</p>`; }
     else body = `<div class="grid">${(st.cat === 'acc' ? [{id: null, n: 'Remove all', p: 0}] : []).concat(CAT[st.g][st.cat]).map(it => { const own = !it.p || owns(it.id);
-      const on = it.id === null ? !l.head && !l.face && !l.neck : st.cat === 'acc' ? l[it.g] === it.id : l[st.cat] === it.id;
+      const on = preview ? it.id === preview.id : it.id === null ? !l.head && !l.face && !l.neck : st.cat === 'acc' ? l[it.g] === it.id : l[st.cat] === it.id;
       return `<button class="card ${on ? 'on' : ''} ${own ? 'own' : ''}" data-it="${it.id}">${it.id ? thumb(st.cat, it.id) : ICON.x}<span>${it.n}</span>${it.id ? priceTag(it, own) : ''}</button>`; }).join('')}</div>`;
+    const key = st.g + '|' + st.cat, keep = p.dataset.k === key ? p.scrollTop : 0, chipX = p.dataset.k ? (p.querySelector('.chips') || {}).scrollLeft || 0 : 0;
     p.innerHTML = `<div class="chips">${cats.map(([id, n]) => `<button class="chip" aria-pressed="${st.cat === id}" data-c="${id}">${n}</button>`).join('')}</div>${body}`;
+    p.dataset.k = key; p.scrollTop = keep; p.querySelector('.chips').scrollLeft = chipX;
     p.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { st.cat = b.dataset.c; cancelTry(); drawPane(); }));
     p.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => { l[st.cat] = b.dataset.sw; hop(); drawPane(); }));
     p.querySelectorAll('[data-it]').forEach(b => b.addEventListener('click', () => pickItem(b.dataset.it === 'null' ? null : b.dataset.it)));
@@ -5822,11 +5826,11 @@ function pickItem(id){
   if (st.cat === 'acc' && id === null){ l.head = l.face = l.neck = null; cancelTry(); drawPane(); return; }
   const it = CAT[st.g][st.cat].find(i => i.id === id), slot = st.cat === 'acc' ? it.g : st.cat;
   if (!it.p || owns(id)){ l[slot] = (st.cat === 'acc' && l[slot] === id) ? null : id; cancelTry(); hop(); drawPane(); say(pick(st.g === 'f' ? ['Does it suit me?', 'I love this!', 'Pretty, right?'] : ['Looking cool?', 'Awesome!', 'Sharp, right?'])); return; }
-  preview = {slot, id, it}; hop();
+  preview = {slot, id, it}; hop(); drawPane();
   $('#tryTxt').textContent = 'Trying ' + it.n + ': ' + fmt(it.p) + ' petals'; $('#tryYes').disabled = st.pts < it.p; $('#tryYes').textContent = st.pts < it.p ? 'Not enough' : 'Buy'; $('#try').classList.add('on');
 }
 function cancelTry(){ preview = null; $('#try').classList.remove('on'); }
-$('#tryNo').addEventListener('click', cancelTry);
+$('#tryNo').addEventListener('click', () => { cancelTry(); if (st.room === 'lemari') drawPane(); });
 $('#tryYes').addEventListener('click', () => { if (!preview) return; const {slot, id, it} = preview; if (st.pts < it.p) return;
   st.pts -= it.p; st.owned[st.g].push(id); st.look[st.g][slot] = id; const cat = st.cat; cancelTry(); purseBump(); rotGoal = Math.round(rot / TAU) * TAU + TAU; bump('h', 6); setMode('happy', 1000); hop();
   say('Yay, ' + (cat === 'out' ? 'a new outfit' : cat === 'hair' ? 'a new hairstyle' : cat === 'shoe' ? 'new shoes' : 'a new accessory') + '!'); drawTop(); drawPane(); });
