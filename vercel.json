@@ -1,3 +1,7 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/petal-pals", "destination": "/petal-pals/index.html" },
+    { "source": "/petal-pals/", "destination": "/petal-pals/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

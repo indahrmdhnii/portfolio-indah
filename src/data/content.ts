@@ -253,7 +253,7 @@ export const projects: Project[] = [
       { en: 'Character Design', id: 'Desain Karakter' },
       { en: 'Interactive', id: 'Interaktif' },
     ],
-    url: 'petal-pals/index.html',
+    url: 'petal-pals/',
     urlText: { en: 'Play Petal Pals', id: 'Main Petal Pals' },
     mascotName: { en: 'the gang', id: 'gengnya' },
     mascotLabel: { en: 'Meet the gang: tap a friend', id: 'Kenalan sama gengnya: pilih temannya' },
