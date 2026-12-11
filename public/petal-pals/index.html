@@ -5500,7 +5500,7 @@ function buildRoom(id, g, lamp){
         for (let i = 0; i < q.u.length; i++) q.u[i] *= 3; return q; });
       S.quiltUp = add(new Node(qg, M('#ffffff', {t: fab(...T.quilt)}))); S.quiltUp.vis = false;
       S.cuff = add(new Node(G.lathe([[0, .1], [.14, .1], [.16, 0], [.14, -.1], [0, -.1]], 16, 'cuffq'), M('#fffaf3')).at(bx, 1.6, za + .02).rot(0, 0, PI / 2).sc(1, (bw + .3) / .2 * .1, 1)); S.cuff.vis = false;
-      S.handMat = M('#ffe6d8'); S.handMat.sk = 1; S.hands = [-1, 1].map(k => add(new Node(G.sph(12), S.handMat).at(bx + k * .34, 1.66, za + .36).sc(.13, .09, .15))); S.hands.forEach(h => h.vis = false); }
+      S.handMat = M('#ffe6d8'); S.handMat.sk = 1; S.hands = [-1, 1].map(k => add(new Node(G.sph(12), S.handMat).at(bx + k * .3, 1.555, za + .3).rot(.25, 0, k * -.2).sc(.14, .085, .13))); S.hands.forEach(h => h.vis = false); }
     /* nightstand and lamp */
     const nx = 4.0; box(.9, 1.0, .8, T.wood, nx, .5, -3.0); box(.6, .06, .06, '#fffaf3', nx, .7, -2.58, {r: .02});
     cyl(.16, .2, .5, '#fffaf3', nx, 1.0, -3.0); S.shade = cyl(.3, .48, .5, T.shade, nx, 1.45, -3.0, {k: lamp ? 2 : 0}); S.lampP = [nx, 1.7, -2.8];
