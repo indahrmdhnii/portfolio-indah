@@ -4765,8 +4765,8 @@ const CAT = {
       {id:'sweter',n:'Sweater & pleats',p:140},{id:'hoodie',n:'Lilac hoodie',p:120},{id:'piyama',n:'Star pyjamas',p:100},{id:'pelaut',n:'Sailor uniform',p:160},
       {id:'hujan',n:'Raincoat',p:130},{id:'blazer',n:'Formal blazer',p:200},{id:'satin',n:'Satin gown',p:210},{id:'pesta',n:'Party gown',p:240},{id:'kebaya',n:'Kebaya & batik',p:240},{id:'cokelat',n:'Cocoa dress',p:180}],
     shoe: [{id:'kets',n:'Sneakers',p:0},{id:'mary',n:'Mary janes',p:90},{id:'pesta',n:'Party shoes',p:100},{id:'bot',n:'Fluffy boots',p:90},{id:'sandal',n:'Sandals',p:50},{id:'kelinci',n:'Bunny slippers',p:110},{id:'loafer',n:'Cocoa shoes',p:80}],
-    acc: [{id:'pita',n:'Bow',p:60,g:'head'},{id:'pitabesar',n:'Big bow',p:90,g:'head'},{id:'mahkota',n:'Flower crown',p:120,g:'head'},{id:'tiara',n:'Tiara',p:140,g:'head'},{id:'kucing',n:'Cat ears',p:100,g:'head'},
-      {id:'bintang',n:'Star clips',p:50,g:'head'},{id:'baret',n:'Beret',p:90,g:'head'},{id:'headset',n:'Headphones',p:110,g:'head'},{id:'bando',n:'Bow headband',p:80,g:'head'},{id:'telinga',n:'Bunny ears',p:100,g:'head'},{id:'bungarambut',n:'Hair flower',p:70,g:'head'},{id:'jepitmutiara',n:'Pearl clips',p:60,g:'head'},{id:'topipantai',n:'Sun hat',p:130,g:'head'},
+    acc: [{id:'pita',n:'Bow',p:60,g:'clip'},{id:'pitabesar',n:'Big bow',p:90,g:'clip'},{id:'mahkota',n:'Flower crown',p:120,g:'head'},{id:'tiara',n:'Tiara',p:140,g:'head'},{id:'kucing',n:'Cat ears',p:100,g:'head'},
+      {id:'bintang',n:'Star clips',p:50,g:'clip'},{id:'baret',n:'Beret',p:90,g:'head'},{id:'headset',n:'Headphones',p:110,g:'head'},{id:'bando',n:'Bow headband',p:80,g:'head'},{id:'telinga',n:'Bunny ears',p:100,g:'head'},{id:'bungarambut',n:'Hair flower',p:70,g:'clip'},{id:'jepitmutiara',n:'Pearl clips',p:60,g:'clip'},{id:'topipantai',n:'Sun hat',p:130,g:'head'},
       {id:'kacamata',n:'Glasses',p:70,g:'face'},{id:'hati',n:'Heart glasses',p:80,g:'face'},{id:'kacapink',n:'Pink sunnies',p:90,g:'face'},
       {id:'kalungmutiara',n:'Pearl necklace',p:120,g:'neck'},{id:'kalunghati',n:'Heart locket',p:100,g:'neck'},{id:'kalungbintang',n:'Star necklace',p:100,g:'neck'},{id:'kalungbunga',n:'Daisy chain',p:90,g:'neck'},{id:'kalungpermen',n:'Candy beads',p:70,g:'neck'}]},
   m: {
@@ -4778,8 +4778,8 @@ const CAT = {
     shoe: [{id:'kets',n:'Sneakers',p:0},{id:'basket',n:'High-tops',p:100},{id:'pantofel',n:'Dress shoes',p:90},{id:'bot',n:'Boots',p:90},{id:'sandal',n:'Sandals',p:50},{id:'bola',n:'Football boots',p:100}],
     acc: [{id:'topi',n:'Cap',p:90,g:'head'},{id:'kupluk',n:'Beanie',p:90,g:'head'},{id:'bucket',n:'Bucket hat',p:100,g:'head'},{id:'bandana',n:'Bandana',p:80,g:'head'},
       {id:'headset',n:'Headphones',p:110,g:'head'},{id:'kacamata',n:'Glasses',p:70,g:'face'},{id:'hitam',n:'Sunglasses',p:90,g:'face'}]}};
-const DEF = {f: {hair:'gelombang', hc:'hitam', skin:'a', out:'gaunbunga', shoe:'kets', head:null, face:null, neck:null},
-             m: {hair:'rapi', hc:'hitam', skin:'b', out:'kaos', shoe:'kets', head:null, face:null, neck:null}};
+const DEF = {f: {hair:'gelombang', hc:'hitam', skin:'a', out:'gaunbunga', shoe:'kets', head:null, clip:null, face:null, neck:null},
+             m: {hair:'rapi', hc:'hitam', skin:'b', out:'kaos', shoe:'kets', head:null, clip:null, face:null, neck:null}};
 const hcol = id => HCOL.find(h => h.id === id) || HCOL[0], skin = id => SKIN.find(h => h.id === id) || SKIN[0];
 
 /* ---------- face: painted on a canvas wrapped round the front of the head ---------- */
@@ -5344,7 +5344,7 @@ function buildKid(g, l){
   K.sway = []; const walk = n => { if (n.v0 !== undefined) K.sway.push(n); n.c.forEach(walk); }; walk(K.hair);
   buildOutfit(l.out, g, K, sk);
   buildShoe(l.shoe, K.footL, -1, sk, g); buildShoe(l.shoe, K.footR, 1, sk, g);
-  if (l.head) buildAcc(l.head, K.skull); if (l.face) buildAcc(l.face, K.skull); if (l.neck) buildNeck(l.neck, K.body);
+  if (l.head) buildAcc(l.head, K.skull); if (l.clip && l.head !== 'topipantai' && l.head !== 'baret') buildAcc(l.clip, K.skull); /* a hat that covers the crown hides the clips under it */ if (l.face) buildAcc(l.face, K.skull); if (l.neck) buildNeck(l.neck, K.body);
   K.shadow = new Node(G.plane(1, 1), mat('#ffffff', {k: 2, tr: true, o: 0, t: SHADOW()})).rot(-PI / 2, 0, 0).sc(1.5, 1.1, 1).at(0, .012, 0); K.root.add(K.shadow);
   K.sk = sk; K.lag = 0; K.lagV = 0; K.expr = null;
   return K;
@@ -5766,7 +5766,7 @@ const TR = Renderer(tcv, {alpha: true, keep: true}), THUMB = new Map(), tq = [];
 if (TR) try { Object.assign(ICON, renderIcons(TR, tcv));
   [['#purse svg', 'petal'], ['.amt svg', 'petal'], ['svg.gift', 'gift'], ['#rotL svg', 'rotL'], ['#rotR svg', 'rotR']].forEach(([q, id]) => { const e = $(q); if (e){ e.outerHTML = ICON[id].replace('class="ic"', 'class="ic' + (id === 'gift' ? ' gift' : '') + '"'); } });
 } catch (e) { console.warn('3D icons unavailable', e); }
-function thumbKey(cat, id, g){ const l = {...st.look[g]}; if (cat === 'acc'){ const it = CAT[g].acc.find(i => i.id === id); l.head = l.face = l.neck = null; l[it.g] = id; if (it.g === 'neck') cat = 'neck'; } else if (cat === 'portrait'){} else l[cat] = id; return [cat, g, JSON.stringify(l)]; }
+function thumbKey(cat, id, g){ const l = {...st.look[g]}; if (cat === 'acc'){ const it = CAT[g].acc.find(i => i.id === id); l.head = l.clip = l.face = l.neck = null; l[it.g] = id; if (it.g === 'neck') cat = 'neck'; } else if (cat === 'portrait'){} else l[cat] = id; return [cat, g, JSON.stringify(l)]; }
 function renderThumb(cat, g, l){ const k = buildKid(g, l); paintFace(k.face, g, cat === 'portrait' ? 'happy' : null, k.sk, 0);
   k.root.rot(0, cat === 'hair' ? .45 : cat === 'shoe' ? .6 : .25, 0); k.shadow.vis = false; const s = new Node().add(k.root);
   const c = cat === 'out' ? {fov: .5, eye: [0, 2.1, 7.3], tgt: [0, 1.75, 0]} : cat === 'shoe' ? {fov: .5, eye: [0, .9, 2.6], tgt: [0, .25, 0]} : cat === 'portrait' ? {fov: .5, eye: [0, 2.6, 6.4], tgt: [0, 2.15, 0]} : cat === 'hair' ? {fov: .5, eye: [0, 2.6, 6.6], tgt: [0, 2.1, 0]} : cat === 'neck' ? {fov: .5, eye: [0, 2.0, 3.9], tgt: [0, 1.72, 0]} : {fov: .5, eye: [0, 2.8, 5.2], tgt: [0, 2.5, 0]};
@@ -5807,7 +5807,8 @@ function drawPane(){
     if (st.cat === 'hc' || st.cat === 'skin'){ const arr = st.cat === 'hc' ? HCOL : SKIN;
       body = `<div class="row">${arr.map(c => `<button class="swatch ${l[st.cat] === c.id ? 'on' : ''}" style="background:${c.c}" data-sw="${c.id}" aria-label="Colour ${arr.indexOf(c) + 1}"></button>`).join('')}</div><p class="hint">Free, change it as often as you like.</p>`; }
     else body = `<div class="grid">${(st.cat === 'acc' ? [{id: null, n: 'Remove all', p: 0}] : []).concat(CAT[st.g][st.cat]).map(it => { const own = !it.p || owns(it.id);
-      const on = preview ? it.id === preview.id : it.id === null ? !l.head && !l.face && !l.neck : st.cat === 'acc' ? l[it.g] === it.id : l[st.cat] === it.id;
+      const slot = st.cat === 'acc' ? (it.g || null) : st.cat, worn = preview && preview.slot === slot ? preview.id : l[slot];
+      const on = it.id === null ? !preview && !l.head && !l.clip && !l.face && !l.neck : worn === it.id;
       return `<button class="card ${on ? 'on' : ''} ${own ? 'own' : ''}" data-it="${it.id}">${it.id ? thumb(st.cat, it.id) : ICON.x}<span>${it.n}</span>${it.id ? priceTag(it, own) : ''}</button>`; }).join('')}</div>`;
     const key = st.g + '|' + st.cat, keep = p.dataset.k === key ? p.scrollTop : 0, chipX = p.dataset.k ? (p.querySelector('.chips') || {}).scrollLeft || 0 : 0;
     p.innerHTML = `<div class="chips">${cats.map(([id, n]) => `<button class="chip" aria-pressed="${st.cat === id}" data-c="${id}">${n}</button>`).join('')}</div>${body}`;
@@ -5825,7 +5826,7 @@ function drawAll(){ drawTop(); drawTabs(); drawPane(); scene.classList.toggle('d
 /* ---------- wardrobe: wear, try on, buy ---------- */
 function pickItem(id){
   const l = st.look[st.g];
-  if (st.cat === 'acc' && id === null){ l.head = l.face = l.neck = null; cancelTry(); drawPane(); return; }
+  if (st.cat === 'acc' && id === null){ l.head = l.clip = l.face = l.neck = null; cancelTry(); drawPane(); return; }
   const it = CAT[st.g][st.cat].find(i => i.id === id), slot = st.cat === 'acc' ? it.g : st.cat;
   if (!it.p || owns(id)){ l[slot] = (st.cat === 'acc' && l[slot] === id) ? null : id; cancelTry(); hop(); drawPane(); say(pick(st.g === 'f' ? ['Does it suit me?', 'I love this!', 'Pretty, right?'] : ['Looking cool?', 'Awesome!', 'Sharp, right?'])); return; }
   preview = {slot, id, it}; hop(); drawPane();
