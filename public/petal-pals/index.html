@@ -4777,7 +4777,7 @@ const CAT = {
       {id:'batik',n:'Batik shirt',p:170},{id:'rompi',n:'Shirt & vest',p:190},{id:'jas',n:'Formal suit',p:240}],
     shoe: [{id:'kets',n:'Sneakers',p:0},{id:'basket',n:'High-tops',p:100},{id:'pantofel',n:'Dress shoes',p:90},{id:'bot',n:'Boots',p:90},{id:'sandal',n:'Sandals',p:50},{id:'bola',n:'Football boots',p:100}],
     acc: [{id:'topi',n:'Cap',p:90,g:'head'},{id:'kupluk',n:'Beanie',p:90,g:'head'},{id:'bucket',n:'Bucket hat',p:100,g:'head'},{id:'bandana',n:'Bandana',p:80,g:'head'},
-      {id:'headset',n:'Headphones',p:110,g:'head'},{id:'kacamata',n:'Glasses',p:70,g:'face'},{id:'hitam',n:'Sunglasses',p:90,g:'face'}]}};
+      {id:'headset',n:'Headphones',p:110,g:'head'},{id:'kacamata',n:'Glasses',p:70,g:'face'},{id:'hitam',n:'Sunglasses',p:90,g:'face'},{id:'kacakotak',n:'Square frames',p:100,g:'face'}]}};
 const DEF = {f: {hair:'gelombang', hc:'hitam', skin:'a', out:'gaunbunga', shoe:'kets', head:null, clip:null, face:null, neck:null},
              m: {hair:'rapi', hc:'hitam', skin:'b', out:'kaos', shoe:'kets', head:null, clip:null, face:null, neck:null}};
 const hcol = id => HCOL.find(h => h.id === id) || HCOL[0], skin = id => SKIN.find(h => h.id === id) || SKIN[0];
@@ -5220,14 +5220,14 @@ function buildShoe(id, foot, side, sk, g){
   case 'kelinci': up('#ffffff', .13); add2(new Node(G.sph(10), M('#f4b6c2')).at(0, .14, .25).sc(.03)); [-1, 1].forEach(k => add2(new Node(G.sph(10), M('#ffffff')).at(k * .06, .3, .06).sc(.04, .12, .03).rot(.3, 0, k * .3))); sole('#f4c3cb', .03, .8); break;
   case 'basket': sole('#ffffff', .07); up('#c0453f', .13); add2(new Node(G.lathe([[.13, .34], [.15, .32], [.14, .1], [.12, .08]], 18, 'hi'), M('#c0453f')));
     add2(new Node(G.sph(10), M('#fff', {o: .006})).at(side * .14, .2, 0).sc(.012, .05, .05)); break;
-  case 'pantofel': add2(new Node(G.box(.24, .04, .4, .02), M('#5a3826', {o: .01})).at(0, .02, .05)); up('#1f1c22', .09); add2(new Node(G.sph(8), M('#3a3540', {o: 0})).at(0, .15, .14).sc(.06, .02, .04)); break;
+  case 'pantofel': sole('#5a3826', .045); up('#1f1c22', .09); add2(new Node(G.sph(8), M('#3a3540', {o: 0})).at(0, .15, .14).sc(.06, .02, .04)); break;
   case 'bola': sole('#2b2d36', .05); up('#f5d35c', .11); [-1, 1].forEach(k => [-.08, .12].forEach(z => add2(new Node(G.sph(6), M('#2b2d36', {o: 0})).at(k * .07, .0, z).sc(.025)))); add2(new Node(G.box(.02, .06, .24, .01), M('#2b2d36', {o: 0})).at(side * .125, .11, .05)); break;
   default: sole(); up('#86aed6');
   }
 }
 
 /* ---------- accessories, in skull space ---------- */
-const arcGeo = (Rr, r, a0, a1, key) => cached('arc' + key, () => grid(30, 10, (u, v) => { const a = lerp(a0, a1, u), b = TAU * v; return [(Rr + r * Math.cos(b)) * Math.cos(a), (Rr + r * Math.cos(b)) * Math.sin(a), r * Math.sin(b)]; }));
+const arcGeo = (Rr, r, a0, a1, key, tp = 0) => cached('arc' + key, () => grid(30, 10, (u, v) => { const a = lerp(a0, a1, u), b = TAU * v, R0 = Rr - tp * Math.pow(1 - Math.sin(a), 1.5); return [(R0 + r * Math.cos(b)) * Math.cos(a), (R0 + r * Math.cos(b)) * Math.sin(a), r * Math.sin(b)]; }));
 /* necklaces lie on the chest: the chain follows the torso surface, low at the front, rising to the back of the neck */
 const torR = y => { for (let i = 1; i < TOR.length; i++){ const [r0, y0] = TOR[i - 1], [r1, y1] = TOR[i]; if (y <= y0 && y >= y1) return lerp(r0, r1, (y0 - y) / ((y0 - y1) || 1)); } return .36; };
 /* a narrow U that hangs from the base of the neck: half width w, never out on the shoulders */
@@ -5268,7 +5268,40 @@ function buildNeck(id, B){
     G5.forEach((L, i) => B.add(N(beadGeo('cd' + i, L), mat(C[i], {sh: 1, o: 0})))); break; }
   }
 }
-function buildAcc(id, H){
+/* glasses sit over the painted eyes: the same numbers paintFace uses give each eye's centre and size on the head */
+const eyeSpot = g => { const boy = g === 'm', ex0 = boy ? 86 : 97, es = boy ? 1 : 1.16, cy = (boy ? 112 : 118) + 4 * es, ry = (boy ? 33 : 39) * es, rx = (boy ? 27 : 31) * es;
+  return {ph: ex0 / 213.3, th: 1.2 + cy / 213.3, rx: rx / 213.3, ry: ry / 213.3}; };
+/* rounded-rectangle loop (superellipse) for square frames, in the XY plane */
+const sqPt = (t, a, b, n = 5) => { const c = Math.cos(t), s = Math.sin(t); return [a * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n)]; };
+const sqRing = (a, b, rw, key) => cached('sqr' + key, () => grid(72, 8, (u, v) => { const t = TAU * u, p = sqPt(t, a, b), q = sqPt(t + .01, a, b), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, nx = dy / l, ny = -dx / l, w = TAU * v;
+  return [p[0] + nx * rw * Math.cos(w), p[1] + ny * rw * Math.cos(w), rw * .85 * Math.sin(w)]; }));
+const sqLens = (a, b, key) => cached('sql' + key, () => grid(48, 4, (u, v) => { const p = sqPt(TAU * u, a, b); return [p[0] * v, p[1] * v, .012 * (1 - v * v)]; }));
+function glasses(H, g, kind){
+  const E = eyeSpot(g), M = (c, o) => mat(c, o), N = (gg, m) => new Node(gg, m), boy = g === 'm', sq = kind === 'square';
+  const R = Math.max(E.rx, E.ry) * (kind === 'sun' ? 1.12 : 1.22), out = p => Math.hypot(...faceW(p));
+  const dist = th => out(dS(E.ph, th)) + R * R * .55 + .03;
+  const col = {frame: boy ? '#3b3f4a' : '#7a4a3a', heart: '#e0566e', pink: '#ffffff', sun: '#1b1d24', square: '#16171c'}[kind];
+  const fm = M(col, {sh: 1, o: .005});
+  const lens = {heart: M('#f6a3b8', {k: 4, a: .5, o: 0}), pink: M('#f48fb1', {k: 4, a: .6, o: 0}), sun: M('#1b1d24', {sh: 1, k: 4, a: .9, o: 0}), square: M('#e6f0fa', {sh: 1, k: 4, a: .1, o: 0})}[kind];
+  const hw = sq ? R * 1.06 : R, hh = sq ? R * .84 : R;
+  for (const k of [-1, 1]){ const yaw = new Node().rot(0, k * E.ph, 0), pitch = new Node().rot(E.th - PI / 2, 0, 0), L = new Node().at(0, 0, dist(E.th)); yaw.add(pitch); pitch.add(L);
+    if (kind === 'heart'){ L.add(N(heartGeo(), lens).sc(R * 1.18, R * 1.18, .05)); L.add(N(heartGeo(), fm).at(0, 0, -.006).sc(R * 1.26, R * 1.26, .03)); }
+    else if (sq){ const rw = .034; L.add(N(sqRing(hw, hh, rw, g), fm)); L.add(N(sqLens(hw - rw, hh - rw, g), lens)); }
+    else { const rw = kind === 'sun' ? .028 : .022, sy = kind === 'sun' ? .82 : 1;
+      L.add(N(G.lathe([[R - rw, rw * .8], [R, 0], [R - rw, -rw * .8], [R - rw * 2, 0]], 32, 'gr' + kind + g), fm).rot(PI / 2, 0, 0).sc(1, 1, sy));
+      if (lens) L.add(N(G.sph(16), lens).sc(R - rw, (R - rw) * sy, .02)); }
+    H.add(yaw); }
+  /* bridge over the nose, then arms that run along the side of the head all the way back to the ears */
+  const th = E.th - E.ry * .35, ins = E.ph - hw * .92, p = (ph, t, r) => dS(ph, t, r), bw = sq ? .022 : .016, aw = sq ? .02 : .014;
+  const br = [[-ins, th, dist(E.th) - .01], [-ins * .45, th - .02, dist(E.th) + .02], [0, th - .03, dist(E.th) + .03], [ins * .45, th - .02, dist(E.th) + .02], [ins, th, dist(E.th) - .01]].map(([a, t, r]) => p(a, t, r));
+  H.add(N(G.tube(br, () => bw, {nu: 6}), fm));
+  const tT = E.th - (sq ? .05 : .03), tE = E.th - .12;
+  for (const k of [-1, 1]){ const a0 = k * (E.ph + hw * .95), on = (ph, t, d) => p(ph, t, out(dS(ph, t)) + d), arm = [p(a0, tT, dist(E.th) - .02)];
+    for (const f of [.2, .4, .6, .8, 1]){ const ph = lerp(Math.abs(a0), PI / 2 + .06, f), t = lerp(tT, tE, f); arm.push(on(k * ph, t, lerp(.03, .02, f))); }
+    arm.push(on(k * (PI / 2 + .2), tE + .07, -.02)); /* hooks down behind the ear into the hair */
+    H.add(N(G.tube(arm, () => aw, {nu: 6}), fm)); }
+}
+function buildAcc(id, H, g = 'f', L = null){
   const M = (c, o) => mat(c, o), N = (g, m) => new Node(g, m);
   switch (id){
   case 'pitabesar': H.add(bowMesh('#9c3b33', 2.2).at(...dS(1.0, .62, 1.2)).rot(0, 1.0, -.2)); break;
@@ -5279,18 +5312,16 @@ function buildAcc(id, H){
   case 'tiara': { const t = new Node().at(0, .72, .45).rot(-.5, 0, 0); t.add(N(G.lathe([[.62, .015], [.64, 0], [.62, -.015], [.6, 0]], 30, 'tb'), M('#e6c46a', {o: .006})).sc(1, 1, 1));
     fan(5, -.6, .6, (a, i) => t.add(N(G.lathe([[0, .2 - Math.abs(a) * .12], [.04, .04], [.05, 0], [0, -.01]], 10, 'sp' + i), M('#e6c46a', {o: .006})).at(Math.sin(a) * .63, 0, Math.cos(a) * .63)));
     t.add(N(G.sph(10), M('#f08fa5', {k: 1, o: .006})).at(0, .12, .64).sc(.06)); H.add(t); break; }
-  case 'kucing': { H.add(N(arcGeo(1.24, .04, -.2, PI + .2, 'band'), M('#f4b6c2', {o: .008})).rot(-.3, 0, 0));
+  case 'kucing': { H.add(N(arcGeo(1.25, .04, .1, PI - .1, 'band2', .24), M('#f4b6c2', {o: .008})).rot(-.3, 0, 0));
     [-1, 1].forEach(k => { const e = new Node().at(...dS(k * .72, .5, 1.16)).rot(-.25, 0, -k * .5).sc(1.4); e.add(N(G.lathe([[0, .38], [.1, .2], [.16, 0], [0, -.01]], 12, 'ear'), M('#f4b6c2', {o: .01})).sc(1, 1, .45)); e.add(N(G.lathe([[0, .3], [.06, .16], [.1, .02], [0, 0]], 12, 'ear2'), M('#ffffff', {o: 0})).at(0, .02, .05).sc(1, 1, .3)); H.add(e); }); break; }
   case 'bintang': { const s = new Node().at(...dS(-1.0, .9, 1.2)).rot(0, -1.0, .2).sc(1.3); fan(5, 0, TAU * .8, a => s.add(N(G.sph(8), M('#f5d35c', {o: .006})).at(Math.sin(a) * .07, Math.cos(a) * .07, 0).sc(.04, .07, .03).rot(0, 0, -a))); s.add(N(G.sph(8), M('#f5d35c', {o: 0})).sc(.05, .05, .035)); H.add(s); break; }
   case 'baret': H.add(N(G.sph(18), M('#c4405a')).at(-.15, 1.0, -.08).sc(1.08, .36, 1.05).rot(0, 0, .24)); H.add(N(G.sph(8), M('#c4405a')).at(-.06, 1.37, -.05).sc(.05, .08, .05)); break;
   case 'headset': H.add(N(arcGeo(1.3, .055, -.15, PI + .15, 'hb'), M('#86aed6', {o: .01})).rot(-.08, 0, 0));
     [-1, 1].forEach(k => H.add(N(G.lathe([[0, .1], [.22, .09], [.24, 0], [.22, -.09], [0, -.1]], 18, 'cup'), M('#f4b6c2')).at(k * 1.16, -.12, 0).rot(0, 0, PI / 2))); break;
-  case 'kacamata': [-1, 1].forEach(k => H.add(N(G.lathe([[.17, .02], [.2, 0], [.17, -.02], [.15, 0]], 24, 'rim'), M('#5a3826', {o: .005})).at(k * .4, -.14, .95).rot(PI / 2, 0, 0)));
-    H.add(N(G.box(.18, .03, .03, .01), M('#5a3826', {o: .005})).at(0, -.12, 1.0)); break;
-  case 'hati': [-1, 1].forEach(k => { const h = new Node().at(k * .4, -.14, .97).rot(0, k * .25, 0); [-1, 1].forEach(j => h.add(N(G.sph(10), M('#f08fa5', {k: 4, a: .75, o: 0})).at(j * .09, .05, 0).sc(.12, .12, .03)));
-      h.add(N(G.lathe([[0, .0], [.17, -.02], [0, -.2]], 12, 'hb2'), M('#f08fa5', {k: 4, a: .75, o: 0})).at(0, .02, 0).sc(1, 1, .18)); H.add(h); }); H.add(N(G.box(.14, .03, .03, .01), M('#e0566e', {o: .005})).at(0, -.1, 1.0)); break;
-  case 'bando': H.add(N(arcGeo(1.3, .06, .02, PI - .02, 'bando'), M('#f08fa5', {sh: 1, o: .008})).rot(-.32, 0, 0)); H.add(bowMesh('#f08fa5', 1.05).at(...dS(.55, .52, 1.32)).rot(-.25, .55, -.25)); break;
-  case 'telinga': { H.add(N(arcGeo(1.28, .045, .05, PI - .05, 'bunb'), M('#ffffff', {o: .008})).rot(-.3, 0, 0));
+  case 'kacamata': glasses(H, g, 'frame'); break;
+  case 'hati': glasses(H, g, 'heart'); break;
+  case 'bando': H.add(N(arcGeo(1.3, .06, .1, PI - .1, 'bando2', .26), M('#f08fa5', {sh: 1, o: .008})).rot(-.32, 0, 0)); if (!L || !['pita', 'pitabesar', 'bungarambut'].includes(L.clip)) H.add(bowMesh('#f08fa5', 1.05).at(...dS(.55, .52, 1.32)).rot(-.25, .55, -.25)); break;
+  case 'telinga': { H.add(N(arcGeo(1.28, .045, .1, PI - .1, 'bunb2', .25), M('#ffffff', {o: .008})).rot(-.3, 0, 0));
     [-1, 1].forEach(k => { const e = new Node().at(...dS(k * .5, .42, 1.18)).rot(-.3, 0, -k * .22).sc(1.25); e.add(N(G.lathe([[0, .82], [.08, .72], [.13, .45], [.12, .12], [.07, 0], [0, -.01]], 14, 'bun'), M('#ffffff', {o: .01})).sc(1, 1, .42));
       e.add(N(G.lathe([[0, .72], [.05, .62], [.08, .4], [.07, .14], [0, .08]], 12, 'bun2'), M('#f7b9c8', {o: 0})).at(0, .02, .04).sc(1, 1, .3)); H.add(e); }); break; }
   case 'bungarambut': { const f = new Node().at(...dS(.92, .66, 1.24)).rot(-.25, .92, 0).sc(1.35), pm = M('#f27a98', {o: .008});
@@ -5303,9 +5334,7 @@ function buildAcc(id, H){
     h.add(N(G.lathe([[0, .58], [.55, .57], [.86, .47], [1.0, .2], [1.04, .02], [1.6, -.08], [1.82, -.14], [1.8, -.17], [1.56, -.12], [1.04, -.04]], 40, 'sun'), M('#f3dfad', {t: fab('knit', '#f3dfad', '#e2c88e')})));
     h.add(N(G.lathe([[1.0, .16], [1.035, .14], [1.05, .03], [1.03, .01]], 40, 'sunr'), M('#f08fa5', {o: .006})));
     h.add(bowMesh('#f08fa5', 1.1).at(...dS(-1.2, 1.45, 1.06)).rot(0, -1.2, .1)); H.add(h); break; }
-  case 'kacapink': [-1, 1].forEach(k => { H.add(N(G.lathe([[.17, .022], [.2, 0], [.17, -.022], [.15, 0]], 24, 'rim'), M('#ffffff', {sh: 1, o: .005})).at(k * .4, -.14, .96).rot(PI / 2, 0, 0));
-      H.add(N(G.sph(14), M('#f48fb1', {k: 4, a: .62, o: 0})).at(k * .4, -.14, .965).sc(.165, .165, .02)); });
-    H.add(N(G.box(.16, .03, .03, .012), M('#ffffff', {sh: 1, o: .005})).at(0, -.11, 1.0)); break;
+  case 'kacapink': glasses(H, g, 'pink'); break;
   case 'topi': { const c = new Node().rot(-.15, 0, 0); c.add(N(G.sph(20, -PI, PI, 0, PI / 2), M('#c0453f')).at(0, .12, 0).sc(1.2, 1.12, 1.22)); c.add(N(G.box(1.1, .06, .8, .05), M('#c0453f')).at(0, .16, 1.32).rot(-.1, 0, 0));
     c.add(N(G.sph(8), M('#ffffff', {o: 0})).at(0, 1.24, 0).sc(.08, .05, .08)); c.add(N(G.sph(10), M('#ffffff', {o: 0})).at(0, .78, .96).sc(.2, .17, .04).rot(-.75, 0, 0)); H.add(c); break; }
   case 'kupluk': H.add(N(G.sph(20, -PI, PI, 0, PI * .55), M('#3d5a8a', {t: fab('knit', '#3d5a8a', '#2f4466')})).at(0, .12, 0).sc(1.24, 1.16, 1.24));
@@ -5314,8 +5343,8 @@ function buildAcc(id, H){
   case 'bucket': H.add(N(G.lathe([[0, .55], [.6, .55], [.9, .4], [1.05, .1], [1.08, 0], [1.5, -.12], [1.55, -.16], [1.5, -.17], [1.05, -.05]], 36, 'bk'), M('#e8dcc2', {t: fab('check', '#e8dcc2', '#c9b48a', 18)})).at(0, .5, -.02).rot(-.12, 0, 0)); break;
   case 'bandana': H.add(N(G.lathe([[1.08, .1], [1.1, .08], [1.1, -.08], [1.08, -.1], [1.0, 0]], 40, 'bd'), M('#c0453f', {t: fab('dots', '#c0453f', '#fff')})).at(0, .42, -.02).rot(-.25, 0, 0));
     [-1, 1].forEach(k => H.add(N(G.box(.12, .3, .03, .015), M('#c0453f', {t: fab('dots', '#c0453f', '#fff')})).at(k * .12, .12, -1.08).rot(.2, 0, k * .35))); break;
-  case 'hitam': [-1, 1].forEach(k => { H.add(N(G.sph(14), M('#1b1d24', {k: 1})).at(k * .4, -.14, .98).sc(.2, .15, .04)); });
-    H.add(N(G.box(1.0, .04, .04, .015), M('#1b1d24', {o: .005})).at(0, -.04, .98)); break;
+  case 'hitam': glasses(H, g, 'sun'); break;
+  case 'kacakotak': glasses(H, g, 'square'); break;
   }
 }
 
@@ -5344,7 +5373,7 @@ function buildKid(g, l){
   K.sway = []; const walk = n => { if (n.v0 !== undefined) K.sway.push(n); n.c.forEach(walk); }; walk(K.hair);
   buildOutfit(l.out, g, K, sk);
   buildShoe(l.shoe, K.footL, -1, sk, g); buildShoe(l.shoe, K.footR, 1, sk, g);
-  if (l.head) buildAcc(l.head, K.skull); if (l.clip && l.head !== 'topipantai' && l.head !== 'baret') buildAcc(l.clip, K.skull); /* a hat that covers the crown hides the clips under it */ if (l.face) buildAcc(l.face, K.skull); if (l.neck) buildNeck(l.neck, K.body);
+  if (l.head) buildAcc(l.head, K.skull, g, l); if (l.clip && l.head !== 'topipantai' && l.head !== 'baret') buildAcc(l.clip, K.skull, g, l); /* a hat that covers the crown hides the clips under it */ if (l.face) buildAcc(l.face, K.skull, g, l); if (l.neck) buildNeck(l.neck, K.body);
   K.shadow = new Node(G.plane(1, 1), mat('#ffffff', {k: 2, tr: true, o: 0, t: SHADOW()})).rot(-PI / 2, 0, 0).sc(1.5, 1.1, 1).at(0, .012, 0); K.root.add(K.shadow);
   K.sk = sk; K.lag = 0; K.lagV = 0; K.expr = null;
   return K;
