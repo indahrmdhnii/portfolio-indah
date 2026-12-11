@@ -69,6 +69,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-o
 .mgcard .row{margin:6px 0 0}
 .mgcard .sheet p.best{color:var(--rose);font-weight:600}
 @media (max-width:620px){.gbtn{width:58px;height:58px;border-radius:19px;left:10px}.gbtn svg,.gbtn .ic{width:44px;height:44px}.scene.wd .gbtn{top:calc(var(--midY,50%) - 74px)}.mghp .ic,.mghp svg{width:24px;height:24px}.legend .ic,.legend svg{width:38px;height:38px}}
+.mg.bb .mgtime{visibility:hidden}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}
+.gcard{border:2px solid var(--line);background:#fff;border-radius:20px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);box-shadow:0 4px 0 rgba(140,60,80,.12)}
+.gcard:hover,.gcard:focus-visible{border-color:var(--rose)}
+.gcard .ic,.gcard svg{width:66px;height:66px}
+.gcard b{font-size:18px;color:var(--rose);font-weight:700}
+.gcard small{color:var(--soft);font-size:13px;line-height:1.25}
+.gcard em{font-style:normal;font-size:12px;font-weight:600;color:#b8862f}
 .bubble{position:absolute;left:var(--midX,50%);top:var(--bubY,90px);translate:-50% 0;max-width:min(78%,280px);background:#fff;border:2px solid var(--line);border-radius:18px;padding:8px 14px;font-weight:500;text-align:center;opacity:0;transform:translateY(6px) scale(.95);transition:.25s;pointer-events:none;z-index:3}
 .bubble.on{opacity:1;transform:none}
 .fx{position:absolute;pointer-events:none;z-index:4;font-weight:700;color:var(--rose);animation:rise 1.2s ease-out forwards}
@@ -170,7 +178,7 @@ input[type=text]{font:inherit;font-size:16px;border:2px solid var(--line);border
     <p class="nogl" id="nogl" hidden>This browser cannot show 3D yet. Try the latest Chrome, Safari or Firefox.</p>
     <button class="turn l" id="rotL" aria-label="Turn left"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 12A11 11 0 1 0 31 24" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M20 6l7 6-8 4z" fill="currentColor"/></svg></button>
     <button class="turn r" id="rotR" aria-label="Turn right"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 12A11 11 0 1 1 9 24" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M20 6l-7 6 8 4z" fill="currentColor"/></svg></button>
-    <button class="gbtn" id="gameBtn" aria-label="Mini games: Petal Catch" title="Mini games"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="12" width="32" height="18" rx="9" fill="#f08fa5"/><path d="M11 21h8M15 17v8" stroke="#4a3236" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="18" r="2.2" fill="#f7d77a"/><circle cx="30" cy="22" r="2.2" fill="#a9d3c0"/><circle cx="24" cy="22" r="2.2" fill="#86aed6"/></svg></button>
+    <button class="gbtn" id="gameBtn" aria-label="Mini games" title="Mini games"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="12" width="32" height="18" rx="9" fill="#f08fa5"/><path d="M11 21h8M15 17v8" stroke="#4a3236" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="18" r="2.2" fill="#f7d77a"/><circle cx="30" cy="22" r="2.2" fill="#a9d3c0"/><circle cx="24" cy="22" r="2.2" fill="#86aed6"/></svg></button>
     <div class="zz">z</div>
     <div class="bubble" id="bubble" role="status"></div>
   </section>
@@ -5412,6 +5420,8 @@ function buildKid(g, l){
 }
 const SHADOW = () => texC('shadow', 64, 64, (x) => { const gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(90,50,60,.32)'); gr.addColorStop(1, 'rgba(90,50,60,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); });
 /* ---------- the cat: a white kitten with a bow for her, a ginger tabby with a bandana for him ---------- */
+/* the friend's ball: pink polka dots for her, black-and-white patches for him */
+const ballTex = g => g === 'f' ? fab('dots', '#f4b6c2', '#ffffff') : texC('fball', 256, 128, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#2b2d36'; for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++){ const cx = i * 44 + (j % 2) * 22, cy = 20 + j * 44; x.beginPath(); for (let k = 0; k < 5; k++){ const a = k * TAU / 5; x.lineTo(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12); } x.fill(); } });
 function buildCat(g){
   const boy = g === 'm', base = boy ? '#f2a65a' : '#ffffff', C = {root: new Node(), face: canvas(256, 128, () => {})};
   const fur = boy ? mat('#ffffff', {t: texC('tabby', 256, 128, (x, w, h) => { x.fillStyle = '#f2a65a'; x.fillRect(0, 0, w, h); x.fillStyle = '#d9823a';
@@ -5516,7 +5526,7 @@ function buildRoom(id, g, lamp){
       box(.5, .12, .35, '#f2f2f2', -3.6, .86, -2.7, {r: .05}); box(.45, .1, .26, '#3a3a46', -4.6, .85, -2.65, {r: .05});
       box(1.0, 2.6, .7, T.wood, -5.4, 1.3, -1.4); for (const y of [.6, 1.4, 2.2]) for (let i = 0; i < 4; i++) box(.12, .55, .45, ['#c0453f', '#f5d35c', '#4f7fa8', '#7fae74'][i], -5.65 + i * .17, y + .3, -1.3, {r: .02, o: .006});
       const sb = new Node().at(-3.6, .12, .9).rot(0, .4, 0); R.add(sb); sb.add(new Node(G.box(1.5, .06, .4, .06), M('#c0453f')), ...[-1, 1].flatMap(k => [-1, 1].map(j => new Node(G.sph(8), M('#f2f2f2')).at(k * .5, -.07, j * .14).sc(.06)))); }
-    S.ball = new Node(G.sph(18), M('#ffffff', {t: g === 'f' ? fab('dots', '#f4b6c2', '#ffffff') : texC('fball', 256, 128, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#2b2d36'; for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++){ const cx = i * 44 + (j % 2) * 22, cy = 20 + j * 44; x.beginPath(); for (let k = 0; k < 5; k++){ const a = k * TAU / 5; x.lineTo(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12); } x.fill(); } })})).sc(.36);
+    S.ball = new Node(G.sph(18), M('#ffffff', {t: ballTex(g)})).sc(.36);
     S.ballHome = [-1.55, .36, 1.6]; S.ball.at(...S.ballHome); R.add(S.ball); S.cat = [1.45, 0, 1.45]; }
   else if (id === 'dapur'){
     win(-1.6, 4.3, 2.0, 1.6);
@@ -5662,6 +5672,7 @@ function iconModels(){
     [['#f7d77a', .5, .25], ['#a9d3c0', .66, .1], ['#86aed6', .34, .1], ['#e8505b', .5, -.05]].forEach(([c, x, y]) => n.add(sph(.085, c, x, y, z).sc(.085, .085, .05)));
     for (const s of [-1, 1]) n.add(B(.16, .07, .06, '#fde8ec', s * .12, .2, .26, .03));
     n.add(shine(-.62, .34, .28, .08)); return n.rot(.18, -.22, .04); };
+  for (const g of ['f', 'm']) m['ball' + g] = () => N(G.sph(20), M('#ffffff', {t: ballTex(g)})).add(shine(-.4, .42, .62, .16)).rot(.35, .6, .2);
   m.gpetal = () => N(puff(petalOut, .16, 'petal'), M('#f2c14e')).add(tube([[0, .6, .16], [.02, 0, .17], [-.05, -.65, .14]], t => .045 * (1 - t * .5), '#fff3b8', {o: 0}),
     N(puff(starOut, .05, 'star'), M('#fff6c9', {o: 0})).at(.42, .55, .2).sc(.3)).rot(.15, -.35, -.32).sc(.92);
   m.bloom = () => { const n = new Node(); for (let k = 0; k < 5; k++){ const a = k * TAU / 5; n.add(N(puff(petalOut, .1, 'petal'), M(k % 2 ? '#f6b3c3' : '#f4a3b8')).at(Math.sin(a) * .48, Math.cos(a) * .48, 0).rot(0, 0, -a).sc(.5, .55, .5)); }
@@ -5962,9 +5973,9 @@ function start(saved){ st = Object.assign(fresh(), saved && saved.look && saved.
 window.claude?.hot?.snapshot?.(() => st);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 if (R) requestAnimationFrame(frame);
-/* ---------- mini game: Petal Catch ---------- */
-/* the friend holds a basket at the bottom of the screen; petals, blossoms and golden petals fall, dry leaves cost a heart */
-const MG = {on: false, best: 0, plays: 0};
+/* ---------- mini games: Petal Catch and Bounce Buddy ---------- */
+/* Petal Catch: the friend holds a basket at the bottom of the screen; petals, blossoms and golden petals fall, dry leaves cost a heart */
+const MG = {on: false, game: 'catch', best: {catch: 0, bounce: 0}, plays: 0};
 const mgc = $('#mgc'), mx = mgc.getContext('2d'), mgCard = $('#mgCard');
 const DUR = 45, HP = 3, MG_COST = 10;
 const MGITEMS = {petal: {v: 1, s: 1}, bloom: {v: 3, s: 1.12}, gpetal: {v: 5, s: 1.04}, leafb: {v: 0, s: 1.12, bad: true}};
@@ -6021,7 +6032,12 @@ function mgBackdrop(){ const c = document.createElement('canvas'); c.width = mgc
     for (let i = 0; i < 34; i++){ const k = Math.floor(rnd() * (pts.length - 1)), u = rnd(), bx = lerp(pts[k][0], pts[k + 1][0], u) + (rnd() - .5) * 46, by = lerp(pts[k][1], pts[k + 1][1], u) + (rnd() - .4) * 40, r = 6 + rnd() * 5;
       x.fillStyle = ['#f7c3cf', '#f4a3b8', '#fde2e8', '#f08fa5'][i % 4]; for (let p = 0; p < 5; p++){ const a = p * TAU / 5 + i; x.beginPath(); x.ellipse(bx + Math.cos(a) * r * .55, by + Math.sin(a) * r * .55, r * .55, r * .4, a, 0, TAU); x.fill(); }
       x.fillStyle = '#f7d77a'; x.beginPath(); x.arc(bx, by, r * .22, 0, TAU); x.fill(); } };
-  branch(-10, 1); branch(W + 10, -1);
+  /* bunting across the top for Bounce Buddy */
+  const bunting = (y0, sag, n, ph) => { x.strokeStyle = '#c9a98e'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i <= 40; i++){ const u = i / 40; x.lineTo(u * W, y0 + sag * Math.sin(u * PI)); } x.stroke();
+    for (let i = 0; i < n; i++){ const u = (i + .5) / n, fx1 = u * W, fy1 = y0 + sag * Math.sin(u * PI), fw = Math.min(30, W / n * .36); x.fillStyle = ['#f08fa5', '#f7d77a', '#a9d3c0', '#86aed6', '#c9b6e2'][(i + ph) % 5];
+      x.beginPath(); x.moveTo(fx1 - fw, fy1); x.lineTo(fx1 + fw, fy1); x.lineTo(fx1, fy1 + fw * 1.5); x.closePath(); x.fill(); } };
+  if (MG.game === 'bounce'){ bunting(H * .1, H * .05, Math.max(8, Math.round(W / 70)), 0); bunting(H * .02, H * .04, Math.max(6, Math.round(W / 95)), 2); }
+  else { branch(-10, 1); branch(W + 10, -1); }
   return c; }
 
 /* a woven basket held in front of the friend; returns the rim line used for catching */
@@ -6091,39 +6107,124 @@ function mgDraw(){ const x = mx, W = mgW, H = mgH, now = performance.now() / 100
   for (const p of parts){ x.globalAlpha = 1 - p.t / p.life; x.fillStyle = p.c; x.beginPath(); x.ellipse(p.x, p.y, p.r, p.r * .7, p.t * 6, 0, TAU); x.fill(); } x.globalAlpha = 1;
   x.textAlign = 'center'; x.textBaseline = 'middle';
   for (const q of texts){ x.globalAlpha = 1 - q.t / .9; x.font = `700 ${q.big ? 30 : 24}px Fredoka, Nunito, system-ui, sans-serif`; x.lineWidth = 5; x.strokeStyle = '#fff'; x.strokeText(q.s, q.x, q.y); x.fillStyle = q.c; x.fillText(q.s, q.x, q.y); } x.globalAlpha = 1;
-  x.setTransform(mgDpr, 0, 0, mgDpr, 0, 0);
+  mgOverlay(x); void now; }
+
+/* red flash after a mistake and the 3-2-1 count, shared by both games */
+function mgOverlay(x){ const W = mgW, H = mgH; x.setTransform(mgDpr, 0, 0, mgDpr, 0, 0);
   if (flash > 0){ x.fillStyle = `rgba(232,80,91,${.18 * flash})`; x.fillRect(0, 0, W, H); }
   if (phase === 'count'){ const n = Math.ceil(cd), f = cd - Math.floor(cd), s = Math.min(W, H) * (.16 + .06 * f);
-    x.font = `700 ${s}px Fredoka, Nunito, system-ui, sans-serif`; x.lineWidth = 10; x.strokeStyle = '#fff'; x.globalAlpha = Math.min(1, f * 3); x.strokeText(n > 0 ? n : 'Go!', W / 2, H * .42); x.fillStyle = '#c4566f'; x.fillText(n > 0 ? n : 'Go!', W / 2, H * .42); x.globalAlpha = 1; }
-  void now; }
+    x.font = `700 ${s}px Fredoka, Nunito, system-ui, sans-serif`; x.lineWidth = 10; x.strokeStyle = '#fff'; x.globalAlpha = Math.min(1, f * 3); x.strokeText(n > 0 ? n : 'Go!', W / 2, H * .42); x.fillStyle = '#c4566f'; x.fillText(n > 0 ? n : 'Go!', W / 2, H * .42); x.globalAlpha = 1; } }
 
 function mgFrame(t){ if (!MG.on) return; requestAnimationFrame(mgFrame); const dt = Math.min(.05, (t - (mgLast || t)) / 1000); mgLast = t;
+  const bb = MG.game === 'bounce';
   if (phase === 'count'){ cd -= dt; if (cd <= 0){ phase = 'play'; } }
-  else if (phase === 'play') mgStep(dt);
-  mgDraw(); }
+  else if (phase === 'play') (bb ? bbStep : mgStep)(dt);
+  (bb ? bbDraw : mgDraw)(); }
+
+/* ---------- Bounce Buddy: tap the ball to keep it in the air; the cat runs under it and hops along ---------- */
+const B = {x: 0, y: 0, vx: 0, vy: 0, rot: 0, spin: 0, dead: 0, hits: 0, lastTap: -9, lvl: 0};
+let bonus = null, bonusT = 0, rings = [];
+const ballR = () => Math.max(32, Math.min(Math.min(mgW, mgH) * .075, 58)) * (1 - Math.min(.22, B.hits * .005));
+const bbGrav = () => mgH * (1.35 + Math.min(1.9, B.hits * .045));
+const bbKidX = () => mgW < 700 ? .17 : .14;
+const bbKidH = () => Math.max(110, Math.min(mgH * .26, 230));
+
+function bbReset(first){ B.x = mgW * (.5 + (first ? 0 : (Math.random() - .5) * .3)); B.y = mgH * .32; B.vx = 0; B.vy = first ? 0 : -mgH * .1; B.dead = 0; B.spin = 0; }
+function bbKick(tx, ty){ const r = ballR(), g = bbGrav(), apex = mgH * (.2 + Math.random() * .1), gy = groundY();
+  B.vy = -Math.sqrt(2 * g * Math.max(mgH * .12, B.y - apex)); B.vx = Math.max(-mgW * .55, Math.min(mgW * .55, (B.x - tx) / r * mgW * .3 + (Math.random() - .5) * mgW * .08));
+  B.spin = B.vx / r * .6; B.hits++; B.lastTap = T; score++; caught++; $('#mgS').textContent = fmt(score);
+  P.face = 'giggle'; P.faceT = .45; P.sq = 1; P.catHop = T;
+  burst(B.x, B.y + r * .6, ['#ffffff', '#f7d77a', st.g === 'f' ? '#f4b6c2' : '#86aed6'], 8); rings.push({x: tx, y: ty, t: 0, hit: true});
+  texts.push({x: B.x, y: B.y - r - 14, s: '+1', c: '#c4566f', t: 0});
+  if (B.hits % 10 === 0){ score += 5; $('#mgS').textContent = fmt(score); texts.push({x: mgW / 2, y: mgH * .3, s: B.hits + ' in a row! +5', c: '#d49a2a', t: 0, big: true}); }
+  const lvl = Math.floor(B.hits / 12); if (lvl > B.lvl){ B.lvl = lvl; texts.push({x: mgW / 2, y: mgH * .38, s: 'Faster!', c: '#5d86b5', t: 0, big: true}); }
+  void gy; }
+function bbTap(cx, cy){ if (phase !== 'play') return; const r = mgc.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
+  if (!B.dead && T - B.lastTap > .12 && Math.hypot(x - B.x, y - B.y) < ballR() * 1.75) bbKick(x, y); else rings.push({x, y, t: 0}); }
+
+function bbStep(dt){ T += dt; const r = ballR(), gy = groundY(), g = bbGrav();
+  B.vy += g * dt; B.x += B.vx * dt; B.y += B.vy * dt; B.rot += B.spin * dt; B.vx *= Math.pow(.92, dt * 6);
+  if (B.x < r){ B.x = r; B.vx = Math.abs(B.vx) * .85; B.spin *= -.7; } else if (B.x > mgW - r){ B.x = mgW - r; B.vx = -Math.abs(B.vx) * .85; B.spin *= -.7; }
+  if (B.y < r + 60 && B.vy < 0){ B.vy *= .5; }
+  if (B.y + r >= gy){ B.y = gy - r;
+    if (!B.dead){ B.dead = 1.1; hp--; drawHearts(); P.face = 'sad'; P.faceT = 1; shake = .35; flash = 1; burst(B.x, gy, ['#9bbd80', '#c9e0b4', '#ffffff'], 8); texts.push({x: B.x, y: gy - r * 2.2, s: 'Oh no!', c: '#8a5d4a', t: 0, big: true});
+      if (hp <= 0){ mgOver('drop'); return; } }
+    B.vy = -Math.abs(B.vy) * .4; B.vx *= .6; if (Math.abs(B.vy) < 40) B.vy = 0; }
+  if (B.dead && (B.dead -= dt) <= 0) bbReset(false);
+  /* a golden petal floats by now and then; bump it with the ball for +3 */
+  bonusT -= dt; if (!bonus && bonusT <= 0){ bonus = {x: mgW * (.2 + Math.random() * .6), y: mgH * (.25 + Math.random() * .25), t: 0}; bonusT = 7 + Math.random() * 4; }
+  if (bonus){ bonus.t += dt; const s = itemS(), by = bonus.y + Math.sin(bonus.t * 2.5) * 10;
+    if (!B.dead && Math.hypot(B.x - bonus.x, B.y - by) < r + s * .45){ score += 3; $('#mgS').textContent = fmt(score); burst(bonus.x, by, ['#f7d77a', '#fff3b8', '#f2c14e'], 12); texts.push({x: bonus.x, y: by - 24, s: '+3', c: '#d49a2a', t: 0, big: true}); bonus = null; P.catHop = T; }
+    else if (bonus.t > 6) bonus = null; }
+  /* the cat trots under the ball */
+  const want = Math.max(.08, Math.min(.92, B.x / mgW)); P.catX += (want - P.catX) * Math.min(1, dt * 3.2);
+  P.sq = Math.max(0, P.sq - dt * 4); if (P.faceT > 0 && (P.faceT -= dt) <= 0) P.face = 'happy';
+  for (const p of parts){ p.t += dt; p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } parts = parts.filter(p => p.t < p.life);
+  for (const q of texts){ q.t += dt; q.y -= 50 * dt; } texts = texts.filter(q => q.t < .9);
+  for (const q of rings) q.t += dt; rings = rings.filter(q => q.t < .35);
+  shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt * 2.5); }
+
+function bbDraw(){ const x = mx, W = mgW, H = mgH, gy = groundY(), r = ballR(); x.setTransform(mgDpr, 0, 0, mgDpr, 0, 0); x.clearRect(0, 0, W, H);
+  const sx = shake > 0 ? (Math.random() - .5) * 12 * shake / .35 : 0; x.translate(sx, 0);
+  if (mgBG) x.drawImage(mgBG, -6, -6, W + 12, H + 12);
+  /* the friend cheers from the side */
+  if (SPR){ const kh = bbKidH(), kw = kh * SPR.happy.width / SPR.happy.height, kx = bbKidX() * W, hop = Math.max(0, 1 - (T - B.lastTap) / .35) * kh * .06;
+    x.fillStyle = 'rgba(70,90,50,.2)'; x.beginPath(); x.ellipse(kx, gy + 2, kw * .4, 8, 0, 0, TAU); x.fill();
+    x.drawImage(SPR[P.face], kx - kw / 2, gy - kh - hop, kw, kh);
+  /* the cat hops every time the ball is tapped */
+    const ch = kh * .5, cw = ch * SPR.cat.width / SPR.cat.height, hk = T - P.catHop, hy = hk >= 0 && hk < .45 ? Math.sin(hk / .45 * PI) * ch * .55 : 0, cx = P.catX * W;
+    x.fillStyle = 'rgba(70,90,50,.18)'; x.beginPath(); x.ellipse(cx, gy + 2, cw * .45 * (1 - hy / ch * .4), 7, 0, 0, TAU); x.fill();
+    x.save(); x.translate(cx, gy - hy + 4); const st0 = hk >= 0 && hk < .08 ? 1 - hk / .08 * .0 : 0; x.scale(1 + st0 * .06, 1 - st0 * .08); x.drawImage(SPR.cat, -cw / 2, -ch, cw, ch); x.restore(); }
+  /* the ball's shadow shrinks as it rises */
+  const k = Math.max(0, Math.min(1, (gy - B.y) / H)); x.fillStyle = `rgba(70,90,50,${.25 - k * .15})`; x.beginPath(); x.ellipse(B.x, gy + 2, r * (1 - k * .5), 7 * (1 - k * .5), 0, 0, TAU); x.fill();
+  if (bonus){ const s = itemS(), by = bonus.y + Math.sin(bonus.t * 2.5) * 10, a = bonus.t > 5 ? (Math.sin(bonus.t * 20) > 0 ? .4 : 1) : 1; x.globalAlpha = a;
+    const gl = x.createRadialGradient(bonus.x, by, 2, bonus.x, by, s * .8); gl.addColorStop(0, 'rgba(255,240,170,.8)'); gl.addColorStop(1, 'rgba(255,240,170,0)'); x.fillStyle = gl; x.beginPath(); x.arc(bonus.x, by, s * .8, 0, TAU); x.fill();
+    const im = MGI.gpetal; if (im && im.complete){ x.save(); x.translate(bonus.x, by); x.rotate(Math.sin(bonus.t * 1.7) * .4); x.drawImage(im, -s / 2, -s / 2, s, s); x.restore(); } x.globalAlpha = 1; }
+  /* the ball, squashed a little on the ground */
+  const im = MGI.ball; if (im && im.complete){ const sq = B.y + r >= gy - 1 ? .12 : 0; x.save(); x.translate(B.x, B.y + r * sq); x.scale(1 + sq, 1 - sq); x.rotate(B.rot); x.drawImage(im, -r * 1.06, -r * 1.06, r * 2.12, r * 2.12); x.restore(); }
+  /* a hint ring around the ball while it is falling towards the grass */
+  if (phase === 'play' && !B.dead && B.vy > 0 && B.y > H * .55){ x.strokeStyle = `rgba(196,86,111,${Math.min(.8, (B.y - H * .55) / (H * .3))})`; x.lineWidth = 3; x.setLineDash([6, 6]); x.beginPath(); x.arc(B.x, B.y, r * 1.35, 0, TAU); x.stroke(); x.setLineDash([]); }
+  for (const q of rings){ x.strokeStyle = q.hit ? `rgba(255,255,255,${1 - q.t / .35})` : `rgba(138,109,112,${.6 - q.t / .35 * .6})`; x.lineWidth = q.hit ? 4 : 2; x.beginPath(); x.arc(q.x, q.y, 10 + q.t * 120, 0, TAU); x.stroke(); }
+  for (const p of parts){ x.globalAlpha = 1 - p.t / p.life; x.fillStyle = p.c; x.beginPath(); x.ellipse(p.x, p.y, p.r, p.r * .7, p.t * 6, 0, TAU); x.fill(); } x.globalAlpha = 1;
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (const q of texts){ x.globalAlpha = 1 - q.t / .9; x.font = `700 ${q.big ? 30 : 24}px Fredoka, Nunito, system-ui, sans-serif`; x.lineWidth = 5; x.strokeStyle = '#fff'; x.strokeText(q.s, q.x, q.y); x.fillStyle = q.c; x.fillText(q.s, q.x, q.y); } x.globalAlpha = 1;
+  mgOverlay(x); }
 
 /* ---------- screens ---------- */
+const GAMES = {catch: {n: 'Petal Catch', d: 'Catch falling petals in your basket.'}, bounce: {n: 'Bounce Buddy', d: 'Tap the ball to keep it in the air.'}};
 function drawHearts(){ $('#mgH').innerHTML = Array.from({length: HP}, (_, i) => ICON.h.replace('class="ic"', `class="ic${i < hp ? '' : ' off'}"`).replace('<svg ', `<svg class="${i < hp ? '' : 'off'}" `)).join(''); }
-const legend = () => `<div class="legend">${[['petal', '+1'], ['bloom', '+3'], ['gpetal', '+5'], ['leafb', '−1 heart']].map(([id, t]) => `<span>${ICON[id] || ''}${t}</span>`).join('')}</div>`;
-function card(html){ mgCard.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; mgCard.hidden = false; const b = mgCard.querySelector('.big'); if (b) b.focus(); }
-function showStart(){ phase = 'idle'; card(`<div class="mgic">${ICON.pad}</div><h1>Petal Catch</h1><p>Slide the basket to catch the falling petals before time runs out.</p>${legend()}
-  <p class="note">Drag anywhere on the screen, or use the ← → keys.</p>${MG.best ? `<p class="best">Best this visit: ${fmt(MG.best)}</p>` : ''}
-  <div class="row"><button class="big" data-a="go">Start</button><button class="big alt" data-a="home">Back</button></div>`); }
+const legend = rows => `<div class="legend">${rows.map(([ic, t]) => `<span>${ic || ''}${t}</span>`).join('')}</div>`;
+const ballIcon = () => ICON['ball' + st.g] || '';
+function card(html){ mgCard.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; mgCard.hidden = false; const b = mgCard.querySelector('.big, .gcard'); if (b) b.focus(); }
+function showHub(){ phase = 'idle';
+  card(`<div class="mgic">${ICON.pad}</div><h1>Mini games</h1><p>Play with ${esc(CATNAME[st.g])} and win petals.</p>
+  <div class="games">${Object.entries(GAMES).map(([id, g]) => `<button class="gcard" data-a="pick" data-g="${id}">${id === 'catch' ? ICON.bloom : ballIcon()}<b>${g.n}</b><small>${g.d}</small>${MG.best[id] ? `<em>Best: ${fmt(MG.best[id])}</em>` : ''}</button>`).join('')}</div>
+  <div class="row"><button class="big alt" data-a="home">Back</button></div>`); }
+function showStart(){ phase = 'idle'; setGame(MG.game); const best = MG.best[MG.game];
+  if (MG.game === 'catch') card(`<div class="mgic">${ICON.bloom}</div><h1>Petal Catch</h1><p>Slide the basket to catch the falling petals before time runs out.</p>${legend([[ICON.petal, '+1'], [ICON.bloom, '+3'], [ICON.gpetal, '+5'], [ICON.leafb, '−1 heart']])}
+    <p class="note">Drag anywhere on the screen, or use the ← → keys.</p>${best ? `<p class="best">Best this visit: ${fmt(best)}</p>` : ''}
+    <div class="row"><button class="big" data-a="go">Start</button><button class="big alt" data-a="hub">Back</button></div>`);
+  else card(`<div class="mgic">${ballIcon()}</div><h1>Bounce Buddy</h1><p>Tap the ball to bounce it up. Don't let it touch the grass! It gets faster and faster.</p>${legend([[ballIcon(), 'Tap: +1'], [ICON.gpetal, 'Bump: +3'], [ICON.h, '3 drops']])}
+    <p class="note">Every 10 taps in a row gives +5. On a keyboard, press Space.</p>${best ? `<p class="best">Best this visit: ${fmt(best)}</p>` : ''}
+    <div class="row"><button class="big" data-a="go">Start</button><button class="big alt" data-a="hub">Back</button></div>`); }
 function showPause(){ if (phase !== 'play' && phase !== 'count') return; phase = 'pause';
   card(`<h1>Paused</h1><p>Petals so far: <b>${fmt(score)}</b></p><div class="row"><button class="big" data-a="resume">Resume</button><button class="big alt" data-a="quit">Quit</button></div>`); }
-function mgOver(why){ if (phase === 'over') return; phase = 'over'; const got = payOut();
-  const tired = st.s.e < MG_COST, nm = esc(st.name[st.g]);
-  card(`<h1>${why === 'time' ? "Time's up!" : 'Out of hearts!'}</h1><div class="amt">${ICON.petal}<span>+${fmt(got)}</span></div>
-    <p>${got ? `${nm} caught ${fmt(caught)} ${caught === 1 ? 'thing' : 'things'}. The petals are in your purse.` : 'No petals this time. Try again!'}</p>${MG.best ? `<p class="best">${got && got >= MG.best ? 'New best this visit!' : 'Best this visit: ' + fmt(MG.best)}</p>` : ''}
+function mgOver(why){ if (phase === 'over') return; phase = 'over'; const n = caught, got = payOut();
+  const tired = st.s.e < MG_COST, nm = esc(st.name[st.g]), best = MG.best[MG.game], bb = MG.game === 'bounce';
+  const line = !got ? 'No petals this time. Try again!' : bb ? `${nm} and ${esc(CATNAME[st.g])} bounced the ball ${fmt(n)} ${n === 1 ? 'time' : 'times'}. The petals are in your purse.` : `${nm} caught ${fmt(n)} ${n === 1 ? 'thing' : 'things'}. The petals are in your purse.`;
+  card(`<h1>${why === 'time' ? "Time's up!" : bb ? 'Great bouncing!' : 'Out of hearts!'}</h1><div class="amt">${ICON.petal}<span>+${fmt(got)}</span></div>
+    <p>${line}</p>${best ? `<p class="best">${got && got >= best ? 'New best this visit!' : 'Best this visit: ' + fmt(best)}</p>` : ''}
     ${tired ? `<p>${nm} is too tired for another round. Time for a nap!</p>` : ''}
-    <div class="row">${tired ? '' : '<button class="big" data-a="go">Play again</button>'}<button class="big${tired ? '' : ' alt'}" data-a="home">Done</button></div>`); }
+    <div class="row">${tired ? '' : '<button class="big" data-a="go">Play again</button>'}<button class="big${tired ? '' : ' alt'}" data-a="${tired ? 'home' : 'hub'}">${tired ? 'Done' : 'Other games'}</button>${tired ? '' : '<button class="big alt" data-a="home">Done</button>'}</div>`); }
 /* the round's petals go to the purse; playing makes the friend happy and a little tired */
-function payOut(){ const got = score; score = 0; if (MG.paid) return got; MG.paid = true; MG.best = Math.max(MG.best, got); MG.last = (MG.last || 0) + got;
+function payOut(){ const got = score; score = 0; if (MG.paid) return got; MG.paid = true; MG.best[MG.game] = Math.max(MG.best[MG.game], got); MG.last = (MG.last || 0) + got;
   st.pts += got; st.s.h = clamp(st.s.h + 10 + Math.min(20, got / 3)); st.s.e = clamp(st.s.e - MG_COST); st.s.k = clamp(st.s.k - 4); drawTop(); return got; }
 
+function setGame(id){ const ch = MG.game !== id; MG.game = id; mgBox.classList.toggle('bb', id === 'bounce'); MGI.ball = imgOf(ballIcon()); if (ch || !mgBG) mgSize(); }
 function mgBegin(){ if (st.s.e < MG_COST){ card(`<h1>Too tired</h1><p>${esc(st.name[st.g])} needs a nap before playing again.</p><div class="row"><button class="big" data-a="home">Done</button></div>`); return; }
-  mgCard.hidden = true; items = []; parts = []; texts = []; score = 0; caught = 0; hp = HP; T = 0; spawnT = .6; cd = 3; shake = flash = 0; MG.paid = false; MG.plays++;
-  P.x = P.tx = P.px = .5; P.tilt = 0; P.face = 'happy'; P.faceT = 0; P.catX = .3; P.catHop = -9; keys.l = keys.r = 0;
+  mgCard.hidden = true; items = []; parts = []; texts = []; rings = []; score = 0; caught = 0; hp = HP; T = 0; spawnT = .6; cd = 3; shake = flash = 0; MG.paid = false; MG.plays++;
+  P.x = P.tx = P.px = .5; P.tilt = 0; P.face = 'happy'; P.faceT = 0; P.catX = MG.game === 'bounce' ? .5 : .3; P.catHop = -9; keys.l = keys.r = 0;
+  B.hits = 0; B.lvl = 0; B.lastTap = -9; B.rot = 0; bonus = null; bonusT = 4; bbReset(true);
   $('#mgS').textContent = '0'; $('#mgT').style.width = '100%'; drawHearts(); phase = 'count'; mgc.focus({preventScroll: true}); }
 
 function openMG(){ if (!st || !st.started || !TR || MG.on) return;
@@ -6132,25 +6233,28 @@ function openMG(){ if (!st || !st.started || !TR || MG.on) return;
   cancelTry(); preview = null;
   if (!MGI) MGI = Object.fromEntries(Object.keys(MGITEMS).map(id => [id, imgOf(ICON[id])]));
   try { SPR = mgSprites(); } catch (e) { console.warn('mini game sprites', e); SPR = null; }
-  mgBox.hidden = false; MG.on = true; MG.last = 0; mgSize(); score = 0; hp = HP; T = 0; items = []; P.x = P.tx = .5; P.catX = .3; drawHearts(); $('#mgS').textContent = '0'; $('#mgT').style.width = '100%';
-  mgLast = 0; requestAnimationFrame(mgFrame); showStart(); }
+  mgBox.hidden = false; MG.on = true; MG.last = 0; mgBG = null; setGame(MG.game); score = 0; hp = HP; T = 0; items = []; rings = []; bonus = null; P.x = P.tx = .5; P.catX = .3; bbReset(true); drawHearts(); $('#mgS').textContent = '0'; $('#mgT').style.width = '100%';
+  mgLast = 0; requestAnimationFrame(mgFrame); showHub(); }
 
 function closeMG(){ MG.on = false; phase = 'idle'; mgBox.hidden = true; mgCard.hidden = true; items = []; $('#gameBtn').focus({preventScroll: true});
   const got = MG.last || 0; MG.last = 0; requestAnimationFrame(fit);
   if (got > 0){ purseBump(); const r = $('#purse').getBoundingClientRect(); for (let i = 0; i < 6; i++) setTimeout(() => fx(ICON.petal, r.left + Math.random() * r.width, scene.getBoundingClientRect().top + 30 + Math.random() * 50), i * 90);
-    setMode('happy', 1400); hop(); say(pick(['That was fun! +' + fmt(got) + ' petals!', 'We caught ' + fmt(got) + ' petals!', 'Again later? That was great!'])); }
+    setMode('happy', 1400); hop(); say(pick(['That was fun! +' + fmt(got) + ' petals!', 'We won ' + fmt(got) + ' petals!', 'Again later? That was great!'])); }
   else say('Let\'s play again soon!'); }
 
 /* ---------- input ---------- */
 $('#gameBtn').addEventListener('click', openMG);
 $('#mgX').addEventListener('click', () => { if (phase === 'play' || phase === 'count') showPause(); else if (phase === 'idle' || phase === 'over') closeMG(); });
 mgCard.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
-  if (a === 'go') mgBegin(); else if (a === 'home') closeMG(); else if (a === 'resume'){ mgCard.hidden = true; phase = 'count'; cd = 1.5; mgLast = 0; } else if (a === 'quit'){ payOut(); closeMG(); } });
+  if (a === 'pick'){ setGame(b.dataset.g); showStart(); } else if (a === 'go') mgBegin(); else if (a === 'hub') showHub(); else if (a === 'home') closeMG();
+  else if (a === 'resume'){ mgCard.hidden = true; phase = 'count'; cd = 1.5; mgLast = 0; } else if (a === 'quit'){ payOut(); closeMG(); } });
 const aim = e => { const r = mgc.getBoundingClientRect(); P.tx = (e.clientX - r.left) / r.width; };
-mgc.addEventListener('pointerdown', e => { if (phase !== 'play' && phase !== 'count') return; mgc.setPointerCapture(e.pointerId); aim(e); });
-mgc.addEventListener('pointermove', e => { if (phase === 'play' || phase === 'count') aim(e); });
+mgc.addEventListener('pointerdown', e => { if (phase !== 'play' && phase !== 'count') return; e.preventDefault();
+  if (MG.game === 'bounce'){ bbTap(e.clientX, e.clientY); return; } mgc.setPointerCapture(e.pointerId); aim(e); });
+mgc.addEventListener('pointermove', e => { if (MG.game === 'catch' && (phase === 'play' || phase === 'count')) aim(e); });
 mgc.tabIndex = 0;
 addEventListener('keydown', e => { if (!MG.on) return; const k = e.key;
+  if (MG.game === 'bounce' && (k === ' ' || k === 'Enter') && mgCard.hidden){ e.preventDefault(); if (phase === 'play' && !B.dead && T - B.lastTap > .12){ if (B.y > mgH * .5) bbKick(B.x + (Math.random() - .5) * ballR() * .6, B.y + ballR() * .5); else rings.push({x: B.x, y: B.y}); } return; } /* Space only reaches the ball once it has come down low */
   if (k === 'ArrowLeft' || k === 'a' || k === 'A'){ keys.l = 1; e.preventDefault(); } else if (k === 'ArrowRight' || k === 'd' || k === 'D'){ keys.r = 1; e.preventDefault(); }
   else if (k === 'Escape'){ e.preventDefault(); if (phase === 'play' || phase === 'count') showPause(); else if (phase === 'pause'){ mgCard.hidden = true; phase = 'count'; cd = 1.5; } else closeMG(); } });
 addEventListener('keyup', e => { const k = e.key; if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.l = 0; else if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.r = 0; });
