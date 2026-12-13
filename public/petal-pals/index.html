@@ -157,7 +157,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-o
 .names input:focus,label.cname input:focus{outline:none;border-color:var(--rose)}
 label.cname{max-width:260px;margin:0 0 10px}
 .cog{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
-.cog svg{width:26px;height:26px}
+.cog svg,.cog .ic{width:28px;height:28px}
 .cog:hover,.cog:focus-visible{border-color:var(--rose)}
 .reset{margin-top:18px;padding-top:14px;border-top:2px dashed var(--line)}
 .reset .note{margin:0 0 10px}
@@ -5887,6 +5887,12 @@ function iconModels(){
     [['#f7d77a', .5, .25], ['#a9d3c0', .66, .1], ['#86aed6', .34, .1], ['#e8505b', .5, -.05]].forEach(([c, x, y]) => n.add(sph(.085, c, x, y, z).sc(.085, .085, .05)));
     for (const s of [-1, 1]) n.add(B(.16, .07, .06, '#fde8ec', s * .12, .2, .26, .03));
     n.add(shine(-.62, .34, .28, .08)); return n.rot(.18, -.22, .04); };
+  /* settings: a chunky pink gear with rounded teeth and a cream middle */
+  m.cog = () => { const n = new Node(), c = '#f08fa5';
+    n.add(N(G.lathe([[0, .17], [.5, .17], [.6, .12], [.63, 0], [.6, -.12], [.5, -.17], [0, -.17]], 32, 'icCog'), M(c)).rot(PI / 2, 0, 0));
+    for (let k = 0; k < 8; k++){ const a = k * TAU / 8; n.add(B(.3, .3, .3, c, Math.cos(a) * .66, Math.sin(a) * .66, 0, .1).rot(0, 0, a)); }
+    n.add(N(G.lathe([[0, .05], [.25, .05], [.29, 0], [.25, -.05], [0, -.05]], 28, 'icCogC'), M('#fffaf3')).rot(PI / 2, 0, 0).at(0, 0, .17));
+    n.add(sph(.11, '#c4566f', 0, 0, .2).sc(.11, .11, .06), shine(-.34, .36, .2, .07)); return n.rot(.28, -.3, .1); };
   for (const g of ['f', 'm']) m['ball' + g] = () => N(G.sph(20), M('#ffffff', {t: ballTex(g)})).add(shine(-.4, .42, .62, .16)).rot(.35, .6, .2);
   m.clock = () => { const n = new Node(); n.add(N(G.lathe([[0, .2], [.8, .2], [.92, .1], [.92, -.1], [.8, -.2], [0, -.2]], 32, 'icClock'), M('#f7d77a')).rot(PI / 2, 0, 0),
     N(G.lathe([[0, .06], [.74, .06], [.74, 0], [0, 0]], 32, 'icFace'), M('#fffaf3')).rot(PI / 2, 0, 0).at(0, 0, .18), B(.08, .5, .06, '#4a3236', 0, .2, .26, .03), B(.36, .08, .06, '#4a3236', .14, 0, .27, .03), sph(.07, '#c4566f', 0, 0, .3));
@@ -6078,7 +6084,7 @@ const tcv = document.createElement('canvas'); tcv.width = tcv.height = 192;
 const TR = Renderer(tcv, {alpha: true, keep: true}), THUMB = new Map(), tq = [];
 /* swap every flat icon for its little 3D model */
 if (TR) try { Object.assign(ICON, renderIcons(TR, tcv));
-  [['#purse svg', 'petal'], ['.amt svg', 'petal'], ['svg.gift', 'gift'], ['#rotL svg', 'rotL'], ['#rotR svg', 'rotR'], ['#gameBtn svg', 'pad']].forEach(([q, id]) => { const e = $(q); if (e){ e.outerHTML = ICON[id].replace('class="ic"', 'class="ic' + (id === 'gift' ? ' gift' : '') + '"'); } });
+  [['#purse svg', 'petal'], ['.amt svg', 'petal'], ['svg.gift', 'gift'], ['#rotL svg', 'rotL'], ['#rotR svg', 'rotR'], ['#gameBtn svg', 'pad'], ['#cogBtn svg', 'cog']].forEach(([q, id]) => { const e = $(q); if (e){ e.outerHTML = ICON[id].replace('class="ic"', 'class="ic' + (id === 'gift' ? ' gift' : '') + '"'); } });
 } catch (e) { console.warn('3D icons unavailable', e); }
 function thumbKey(cat, id, g){ if (cat === 'coat') return ['coat', g, JSON.stringify(id)]; const l = {...st.look[g]}; if (cat === 'acc'){ const it = CAT[g].acc.find(i => i.id === id); l.head = l.clip = l.face = l.neck = null; l[it.g] = id; if (it.g === 'neck') cat = 'neck'; } else if (cat === 'portrait'){} else l[cat] = id; return [cat, g, JSON.stringify(l)]; }
 function renderThumb(cat, g, l){ if (cat === 'coat'){ const c = buildCat(g, l); c.paint('happy'); if (c.shadow) c.shadow.vis = false; c.wag(1.2); c.root.rot(0, .5, 0);
