@@ -151,6 +151,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-o
 .pick svg,.pick img,.pick .ph{width:96px;height:96px;display:block}
 .pick .ph{border-radius:16px;background:#fbefe9}
 .pick[aria-pressed=true]{border-color:var(--rose);background:#fde8ec}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px auto 4px;max-width:340px;text-align:left}
+.names label,label.cname{display:grid;gap:4px;font-size:13px;color:var(--soft);font-weight:600}
+.names input,label.cname input{min-width:0;border:2px solid var(--line);border-radius:14px;padding:9px 12px;font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:#fff}
+.names input:focus,label.cname input:focus{outline:none;border-color:var(--rose)}
+label.cname{max-width:260px;margin:0 0 10px}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--soft);max-width:260px}
 input[type=text]{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;color:var(--ink)}
 .try{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:2px solid var(--line);background:#fff6f7;pointer-events:auto}
@@ -233,6 +238,7 @@ input[type=text]{font:inherit;font-size:16px;border:2px solid var(--line);border
     <h1 id="giftT">Welcome to Petal Pals!</h1>
     <p>Choose your friend. Their clothes, hair, rooms and cat all match.</p>
     <div class="row" id="giftPick"></div>
+    <div class="names"><label>Friend's name<input id="nmKid" type="text" maxlength="14" autocomplete="off"></label><label>Cat's name<input id="nmCat" type="text" maxlength="14" autocomplete="off"></label></div>
     <div class="amt"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#petal"/></svg><span id="giftAmt"></span></div>
     <p id="giftNote">Petals to spend: enough for every hairstyle, outfit, pair of shoes and accessory, plus lots of food.</p>
     <button class="big" id="giftGo">Let&#39;s play</button>
@@ -5568,6 +5574,9 @@ const stripeTex = (key, base, dark, n = 14) => texC(key, 256, 128, (x, w, h) => 
 const blobs = (x, w, h, cols, n, sd, r0, r1, y0 = 0, y1 = 1) => { const R = coatRnd(sd); for (let i = 0; i < n; i++){ const c = cols[i % cols.length], cx = R() * w, cy = h * (y0 + R() * (y1 - y0)), rx = w * (r0 + R() * (r1 - r0)), ry = rx * (.6 + R() * .5), a = R() * PI;
   x.fillStyle = c; for (const o of [-w, 0, w]){ x.beginPath(); x.ellipse(cx + o, cy, rx, ry, a, 0, TAU); x.fill(); } } };
 const patchTex = (key, base, cols, n, sd, r0, r1, y0, y1) => texC(key, 256, 128, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); blobs(x, w, h, cols, n, sd, r0, r1, y0, y1); });
+/* round spots at fixed places: [colour, u, v, radius]; the radius is a share of the width and spots stay round on the sphere */
+const spotTex = (key, base, spots) => texC(key, 256, 128, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h);
+  for (const [c, u, v, r] of spots){ x.fillStyle = c; for (const o of [-w, 0, w]){ x.beginPath(); x.ellipse(u * w + o, v * h, r * w, r * w * 1.25, 0, 0, TAU); x.fill(); } } });
 function coatMats(id){ const M = (c, o, t) => mat('#ffffff', {t, oc: hex(o)}), P = (c, o) => mat(c, {oc: hex(o)});
   const k = {
     white: () => { const f = P('#ffffff', '#c9b8bc'); return {fur: f, light: f}; },
@@ -5577,9 +5586,9 @@ function coatMats(id){ const M = (c, o, t) => mat('#ffffff', {t, oc: hex(o)}), P
     smoke: () => { const d = M(0, '#141215', texC('smoke', 256, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2a272c'); g.addColorStop(1, '#4a454d'); x.fillStyle = g; x.fillRect(0, 0, w, h); }));
       return {fur: d, light: P('#ffffff', '#c9c2c6'), tail: d, tip: P('#ffffff', '#c9c2c6')}; },
     solid: () => { const d = P('#29262b', '#0e0d0f'); return {fur: d, light: P('#38343a', '#121013'), ear: d}; },
-    calico: () => ({fur: M(0, '#a99a8e', patchTex('calico', '#ffffff', ['#f0a050', '#2b2629'], 7, 5, .08, .15, .0, .6)), head: M(0, '#a99a8e', texC('calicoH2', 256, 128, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
+    calico: () => ({fur: M(0, '#a99a8e', spotTex('calico2', '#ffffff', [['#f0a050', .2, .3, .1], ['#2b2629', .08, .5, .075], ['#f0a050', .83, .28, .1], ['#2b2629', .7, .55, .07], ['#2b2629', .3, .7, .06], ['#f0a050', .97, .62, .06], ['#2b2629', .02, .2, .05]])), head: M(0, '#a99a8e', texC('calicoH2', 256, 128, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
         for (const [c, cx, cy, rx, ry] of [['#2b2629', .33, .22, .13, .26], ['#f0a050', .68, .2, .12, .24], ['#f0a050', .12, .35, .1, .2], ['#2b2629', .86, .4, .09, .18], ['#f0a050', 1.06, .15, .08, .16], ['#2b2629', .03, .1, .07, .14]]){ x.fillStyle = c; x.beginPath(); x.ellipse(w * cx, h * cy, w * rx, h * ry, 0, 0, TAU); x.fill(); } })),
-      light: P('#ffffff', '#c9c2c6'), earL: P('#2b2629', '#121012'), earR: P('#f0a050', '#a8602a'), tail: M(0, '#a8602a', patchTex('calicoT', '#f0a050', ['#2b2629'], 8, 3, .08, .12))}),
+      light: P('#ffffff', '#c9c2c6'), earL: P('#2b2629', '#121012'), earR: P('#f0a050', '#a8602a'), tail: M(0, '#a8602a', spotTex('calicoT2', '#f0a050', [['#2b2629', .15, .3, .07], ['#2b2629', .55, .65, .07], ['#2b2629', .85, .25, .06]]))}),
     tortie: () => { const t = M(0, '#1c1414', patchTex('tortie', '#2b2224', ['#d9823a', '#a8582a', '#f0a050', '#3a2a26'], 26, 9, .04, .1)); return {fur: t, light: P('#f7e6d6', '#b89a86'), tail: t}; },
     torbie: () => { const t = M(0, '#6e4a2e', texC('torbie', 256, 128, (x, w, h) => { x.fillStyle = '#c08a58'; x.fillRect(0, 0, w, h); blobs(x, w, h, ['#e89a50'], 9, 4, .06, .12); x.fillStyle = '#6e4a2e';
         for (let i = 0; i < 16; i++){ const cx = (i * 33) % w; x.beginPath(); x.moveTo(cx - 5, 0); x.quadraticCurveTo(cx + 9, h * .25, cx - 3, h * .6); x.lineTo(cx + 3, h * .6); x.quadraticCurveTo(cx + 15, h * .25, cx + 5, 0); x.fill(); } }));
@@ -5897,6 +5906,8 @@ for (const f in FOODSVG) ICON[f] = foodSVG(f);
 const METERS = [['k', 'Full', '#f2a65a'], ['h', 'Happy', '#ef7f9a'], ['e', 'Energy', '#8aa6d6']];
 const TABS = [['ruang', 'Living room'], ['dapur', 'Kitchen'], ['lemari', 'Wardrobe'], ['kamar', 'Bedroom']];
 const NAMES = {f: 'Indah', m: 'Arya'}, CATNAME = {f: 'Snowy', m: 'Oyen'};
+/* the cat's name can be changed too (on the welcome card and in the wardrobe); old saves fall back to the default */
+const catNm = (g = st.g) => (st.cname && st.cname[g]) || CATNAME[g];
 const wardrobeSum = g => [...CAT[g].hair, ...CAT[g].out, ...CAT[g].shoe, ...CAT[g].acc].reduce((a, i) => a + i.p, 0);
 /* the same petals for girl and boy: sized by the bigger wardrobe, so either kid can still buy everything */
 const giftFor = () => Math.ceil((Math.max(wardrobeSum('f'), wardrobeSum('m')) + 400) / 100) * 100;
@@ -5904,7 +5915,7 @@ const fmt = n => n.toLocaleString('en-US'), $ = s => document.querySelector(s), 
 
 /* ---------- state (one sitting only; nothing is saved) ---------- */
 let st;
-function fresh(){ return {g: 'f', name: {...NAMES}, look: {f: {...DEF.f}, m: {...DEF.m}}, owned: {f: [], m: []}, pts: 0, food: {apel: 2, susu: 1, stroberi: 3}, s: {k: 58, h: 72, e: 64}, room: 'ruang', lamp: true, started: false, cat: 'hair', coat: {...COAT0}}; }
+function fresh(){ return {g: 'f', name: {...NAMES}, look: {f: {...DEF.f}, m: {...DEF.m}}, owned: {f: [], m: []}, pts: 0, food: {apel: 2, susu: 1, stroberi: 3}, s: {k: 58, h: 72, e: 64}, room: 'ruang', lamp: true, started: false, cat: 'hair', coat: {...COAT0}, cname: {...CATNAME}}; }
 let mode = null, chew = 0, preview = null;
 const look = () => { const l = {...st.look[st.g]}; if (preview) l[preview.slot] = preview.id; return l; };
 const owns = id => st.owned[st.g].includes(id);
@@ -6000,7 +6011,7 @@ function bump(k, v){ st.s[k] = clamp(st.s[k] + v); drawTop(); }
 function pet(){ if (asleep()){ say('Shh… ' + st.name[st.g] + ' is sleeping.'); return; } setMode('giggle', 1200); hop(); bump('h', 5);
   const h = headScreen(); for (let i = 0; i < 3; i++) setTimeout(() => fx(ICON.h, h.x + (Math.random() - .5) * h.r * 2, h.y - h.r), i * 140);
   say(pick(st.g === 'f' ? ['Hehe, that tickles!', 'Thanks for the pats!', 'I love you!'] : ['Heh, thanks!', 'Ready, boss!', "You're my best friend!"])); }
-function petCat(){ catHop = now(); bump('h', 3); say(CATNAME[st.g] + ': Meow~'); const c = R.project(cam, wpos(C.head)); fx(ICON.h, c[0], c[1] - 30); }
+function petCat(){ catHop = now(); bump('h', 3); say(catNm() + ': Meow~'); const c = R.project(cam, wpos(C.head)); fx(ICON.h, c[0], c[1] - 30); }
 function playBall(){ if (asleep() || !ROOM.S.ball) return; if (st.s.e < 8){ say("I'm tired… I need a nap."); return; } ballT = now(); bump('h', 8); bump('e', -3); setMode('happy', 1000); hop(); say(st.g === 'f' ? 'Yay, catch!' : 'Goal! Pretty good, huh?'); }
 function buyFood(id){ const f = FOOD.find(x => x.id === id); if (st.pts < f.p){ say('Not enough petals…'); return; } st.pts -= f.p; st.food[id] = (st.food[id] || 0) + 1; purseBump(); drawTop(); drawPane(); }
 function eat(id){ const f = FOOD.find(x => x.id === id);
@@ -6023,7 +6034,7 @@ function dragFood(e, id){
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 function toggleLamp(){ st.lamp = !st.lamp; scene.classList.toggle('dark', asleep()); syncTurn(); requestAnimationFrame(fit);
-  if (!st.lamp){ mode = null; say('Good night… ' + CATNAME[st.g] + ' hops into bed too.'); } else { say('Morning! All fresh again.'); hop(); } drawPane(); }
+  if (!st.lamp){ mode = null; say('Good night… ' + catNm() + ' hops into bed too.'); } else { say('Morning! All fresh again.'); hop(); } drawPane(); }
 function purseBump(){ const p = $('#purse'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
 const syncTurn = () => { $('#rotL').hidden = $('#rotR').hidden = asleep() || st.room !== 'lemari'; scene.classList.toggle('wd', st.room === 'lemari' && !asleep()); };
 
@@ -6066,7 +6077,7 @@ function drawPane(){
   /* the kitchen shelf keeps its place after buying or eating, so a food near the end stays in view */
   const shelf = p.dataset.r === 'dapur' && st.room === 'dapur' ? [(p.querySelector('.strip') || {}).scrollLeft || 0, p.scrollTop] : null; p.dataset.r = st.room;
   if (st.room === 'ruang'){
-    p.innerHTML = `<div class="acts"><button class="big" id="pet">Pat</button><button class="big alt" id="play">Play ball</button><button class="big alt" id="cat">Say hi to ${CATNAME[st.g]}</button></div>`;
+    p.innerHTML = `<div class="acts"><button class="big" id="pet">Pat</button><button class="big alt" id="play">Play ball</button><button class="big alt" id="cat">Say hi to ${catNm()}</button></div>`;
     $('#pet').addEventListener('click', pet); $('#play').addEventListener('click', playBall); $('#cat').addEventListener('click', petCat);
   } else if (st.room === 'dapur'){
     p.innerHTML = `<p class="hint" style="margin:0 0 8px">Drag food to ${nm}'s face, or tap it. Tap + to buy more.</p><div class="strip">${FOOD.map(f => { const n = st.food[f.id] || 0;
@@ -6075,11 +6086,11 @@ function drawPane(){
     p.querySelectorAll('[data-b]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); buyFood(b.dataset.b); }));
     p.querySelectorAll('[data-f]').forEach(c => c.addEventListener('pointerdown', e => dragFood(e, c.dataset.f)));
   } else if (st.room === 'lemari'){
-    const cats = [['hair', 'Hair'], ['hc', 'Hair colour'], ['skin', 'Skin'], ['out', 'Outfits'], ['shoe', 'Shoes'], ['acc', 'Accessories'], ['coat', CATNAME[st.g] + "'s fur"]];
+    const cats = [['hair', 'Hair'], ['hc', 'Hair colour'], ['skin', 'Skin'], ['out', 'Outfits'], ['shoe', 'Shoes'], ['acc', 'Accessories'], ['coat', catNm() + "'s fur"]];
     let body = '';
     if (st.cat === 'hc' || st.cat === 'skin'){ const arr = st.cat === 'hc' ? HCOL : SKIN;
       body = `<div class="row">${arr.map(c => `<button class="swatch ${l[st.cat] === c.id ? 'on' : ''}" style="background:${c.c}" data-sw="${c.id}" aria-label="Colour ${arr.indexOf(c) + 1}"></button>`).join('')}</div><p class="hint">Free, change it as often as you like.</p>`; }
-    else if (st.cat === 'coat') body = `<p class="hint">Pick a fur pattern for ${esc(CATNAME[st.g])}. Free, change it as often as you like.</p><div class="grid">${COATS.map(c => `<button class="card own ${st.coat[st.g] === c.id ? 'on' : ''}" data-coat="${c.id}">${thumb('coat', c.id)}<span>${c.n}</span></button>`).join('')}</div>`;
+    else if (st.cat === 'coat') body = `<label class="cname">Name<input id="catNm" type="text" maxlength="14" autocomplete="off" value="${esc(catNm())}"></label><p class="hint">Pick a fur pattern for ${esc(catNm())}. Free, change it as often as you like.</p><div class="grid">${COATS.map(c => `<button class="card own ${st.coat[st.g] === c.id ? 'on' : ''}" data-coat="${c.id}">${thumb('coat', c.id)}<span>${c.n}</span></button>`).join('')}</div>`;
     else body = `<div class="grid">${(st.cat === 'acc' ? [{id: null, n: 'Remove all', p: 0}] : []).concat(CAT[st.g][st.cat]).map(it => { const own = !it.p || owns(it.id);
       const slot = st.cat === 'acc' ? (it.g || null) : st.cat, worn = preview && preview.slot === slot ? preview.id : l[slot];
       const on = it.id === null ? !preview && !l.head && !l.clip && !l.face && !l.neck : worn === it.id;
@@ -6088,7 +6099,8 @@ function drawPane(){
     p.innerHTML = `<div class="chips">${cats.map(([id, n]) => `<button class="chip" aria-pressed="${st.cat === id}" data-c="${id}">${n}</button>`).join('')}</div>${body}`;
     p.dataset.k = key; p.scrollTop = keep; p.querySelector('.chips').scrollLeft = chipX;
     p.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { st.cat = b.dataset.c; cancelTry(); drawPane(); }));
-    p.querySelectorAll('[data-coat]').forEach(b => b.addEventListener('click', () => { st.coat[st.g] = b.dataset.coat; catHop = now(); say(CATNAME[st.g] + ': Meow~'); drawPane(); }));
+    const cn = p.querySelector('#catNm'); if (cn){ cn.addEventListener('input', () => { st.cname[st.g] = cn.value.trim() || CATNAME[st.g]; }); cn.addEventListener('change', () => { cn.value = catNm(); drawPane(); }); cn.addEventListener('keydown', e => { if (e.key === 'Enter') cn.blur(); }); }
+    p.querySelectorAll('[data-coat]').forEach(b => b.addEventListener('click', () => { st.coat[st.g] = b.dataset.coat; catHop = now(); say(catNm() + ': Meow~'); drawPane(); }));
     p.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => { l[st.cat] = b.dataset.sw; hop(); drawPane(); }));
     p.querySelectorAll('[data-it]').forEach(b => b.addEventListener('click', () => pickItem(b.dataset.it === 'null' ? null : b.dataset.it)));
   } else {
@@ -6146,15 +6158,20 @@ setInterval(() => { if (!st || !st.started || !mgBox.hidden) return; tick++;
 /* ---------- welcome & start ---------- */
 function drawGift(){ $('#giftAmt').textContent = '+' + fmt(giftFor(st.g));
   $('#giftPick').innerHTML = ['f', 'm'].map(g => `<button class="pick" aria-pressed="${st.g === g}" data-gg="${g}">${thumb('portrait', null, g)}${g === 'f' ? 'Girl' : 'Boy'}</button>`).join('');
-  $('#giftPick').querySelectorAll('[data-gg]').forEach(b => b.addEventListener('click', () => { st.g = b.dataset.gg; preview = null; drawGift(); drawAll(); })); }
-$('#giftGo').addEventListener('click', () => { $('#gift').hidden = true; st.started = true;
+  $('#giftPick').querySelectorAll('[data-gg]').forEach(b => b.addEventListener('click', () => { st.g = b.dataset.gg; preview = null; drawGift(); drawAll(); }));
+  $('#nmKid').value = st.name[st.g]; $('#nmKid').placeholder = NAMES[st.g]; $('#nmCat').value = catNm(); $('#nmCat').placeholder = CATNAME[st.g]; }
+/* names typed on the welcome card */
+$('#nmKid').addEventListener('input', e => { st.name[st.g] = e.target.value.trim() || NAMES[st.g]; drawTop(); });
+$('#nmCat').addEventListener('input', e => { st.cname[st.g] = e.target.value.trim() || CATNAME[st.g]; });
+for (const q of ['#nmKid', '#nmCat']) $(q).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('#giftGo').addEventListener('click', () => { $('#gift').hidden = true; st.started = true; drawAll();
   const from = st.pts, to = st.pts + giftFor(st.g), s0 = performance.now();
   const step = t => { const k = Math.min(1, (t - s0) / 1100); st.pts = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); $('#pts').textContent = fmt(st.pts); if (k < 1) requestAnimationFrame(step); else { st.pts = to; purseBump(); } };
   requestAnimationFrame(step);
   const r = $('#purse').getBoundingClientRect(); for (let i = 0; i < 8; i++) setTimeout(() => fx(ICON.petal, r.left + Math.random() * r.width, scene.getBoundingClientRect().top + 30 + Math.random() * 60), i * 90);
-  setMode('happy', 1200); hop(); say("Hi, I'm " + st.name[st.g] + '! Let\'s go shopping in the Wardrobe and Kitchen.'); });
+  setMode('happy', 1200); hop(); say("Hi, I'm " + st.name[st.g] + ' and this is ' + catNm() + '! Let\'s go shopping in the Wardrobe and Kitchen.'); });
 
-function start(saved){ st = Object.assign(fresh(), saved && saved.look && saved.owned && !Array.isArray(saved.owned) ? saved : {}); if (st.started) $('#gift').hidden = true;
+function start(saved){ st = Object.assign(fresh(), saved && saved.look && saved.owned && !Array.isArray(saved.owned) ? saved : {}); st.cname = {...CATNAME, ...(st.cname || {})}; st.coat = {...COAT0, ...(st.coat || {})}; if (st.started) $('#gift').hidden = true;
   if (!R){ $('#nogl').hidden = false; } drawAll(); drawGift(); fit(); }
 window.claude?.hot?.snapshot?.(() => st);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -6526,7 +6543,7 @@ function mmFaces(){ const src = h => (/src="([^"]+)"/.exec(h || '') || [])[1]; c
   const b = src(ballIcon()); if (b) f.push({id: 'ball', u: b, n: 'ball'});
   return f; }
 function mmDeal(){ const pairs = MMLV[Math.min(MM.lvl, MMLV.length - 1)], pool = MM.faces.slice().sort(() => Math.random() - .5), pick2 = [];
-  if (SPR) pick2.push({id: 'cat', u: SPR.catUrl, n: CATNAME[st.g]}); for (const f of pool){ if (pick2.length >= pairs) break; pick2.push(f); }
+  if (SPR) pick2.push({id: 'cat', u: SPR.catUrl, n: catNm()}); for (const f of pool){ if (pick2.length >= pairs) break; pick2.push(f); }
   MM.cards = pick2.flatMap(f => [{...f}, {...f}]).sort(() => Math.random() - .5).map((f, i) => ({...f, i, up: true, done: false}));
   MM.open = []; MM.hideT = 0; MM.found = 0; MM.peek = 1.6 + pairs * .12;
   mmBoard.innerHTML = MM.cards.map(c => `<button class="mcard up" data-i="${c.i}" aria-label="Card"><span class="in"><span class="bk">${PAW}</span><span class="fr"><img alt="" src="${c.u}"></span></span></button>`).join('');
@@ -6568,7 +6585,7 @@ const legend = rows => `<div class="legend">${rows.map(([ic, t]) => `<span>${ic 
 const ballIcon = () => ICON['ball' + st.g] || '';
 function card(html){ mgCard.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; mgCard.hidden = false; const b = mgCard.querySelector('.big, .gcard'); if (b) b.focus(); }
 function showHub(){ phase = 'idle'; mmBoard.hidden = true; $('#mgMsg').classList.remove('on');
-  card(`<div class="mgic">${ICON.pad}</div><h1>Mini games</h1><p>Play with ${esc(CATNAME[st.g])} and win petals.</p>
+  card(`<div class="mgic">${ICON.pad}</div><h1>Mini games</h1><p>Play with ${esc(catNm())} and win petals.</p>
   <div class="games">${Object.entries(GAMES).map(([id, g]) => `<button class="gcard" data-a="pick" data-g="${id}">${gameIcon(id)}<b>${g.n}</b><small>${g.d}</small>${MG.best[id] ? `<em>Best: ${fmt(MG.best[id])}</em>` : ''}</button>`).join('')}</div>
   <div class="row"><button class="big alt" data-a="home">Back</button></div>`); }
 function showStart(){ phase = 'idle'; setGame(MG.game); const best = MG.best[MG.game];
@@ -6588,7 +6605,7 @@ function showPause(){ if (phase !== 'play' && phase !== 'count') return; phase =
   card(`<h1>Paused</h1><p>Petals so far: <b>${fmt(score)}</b></p><div class="row"><button class="big" data-a="resume">Resume</button><button class="big alt" data-a="quit">Quit</button></div>`); }
 function mgOver(why){ if (phase === 'over') return; phase = 'over'; const n = caught, got = payOut();
   const tired = st.s.e < MG_COST, nm = esc(st.name[st.g]), best = MG.best[MG.game], bb = MG.game === 'bounce';
-  const cat = esc(CATNAME[st.g]), line = !got ? 'No petals this time. Try again!' : MG.game === 'stack' ? `${nm} stacked ${fmt(n)} ${n === 1 ? 'snack' : 'snacks'}. Yum! The petals are in your purse.` : MG.game === 'memory' ? `${nm} and ${cat} found ${fmt(n)} ${n === 1 ? 'pair' : 'pairs'}. The petals are in your purse.` : bb ? `${nm} and ${esc(CATNAME[st.g])} bounced the ball ${fmt(n)} ${n === 1 ? 'time' : 'times'}. The petals are in your purse.` : `${nm} caught ${fmt(n)} ${n === 1 ? 'thing' : 'things'}. The petals are in your purse.`;
+  const cat = esc(catNm()), line = !got ? 'No petals this time. Try again!' : MG.game === 'stack' ? `${nm} stacked ${fmt(n)} ${n === 1 ? 'snack' : 'snacks'}. Yum! The petals are in your purse.` : MG.game === 'memory' ? `${nm} and ${cat} found ${fmt(n)} ${n === 1 ? 'pair' : 'pairs'}. The petals are in your purse.` : bb ? `${nm} and ${esc(catNm())} bounced the ball ${fmt(n)} ${n === 1 ? 'time' : 'times'}. The petals are in your purse.` : `${nm} caught ${fmt(n)} ${n === 1 ? 'thing' : 'things'}. The petals are in your purse.`;
   card(`<h1>${MG.game === 'stack' ? 'What a tower!' : why === 'time' ? "Time's up!" : bb ? 'Great bouncing!' : 'Out of hearts!'}</h1><div class="amt">${ICON.petal}<span>+${fmt(got)}</span></div>
     <p>${line}</p>${best ? `<p class="best">${got && got >= best ? 'New best this visit!' : 'Best this visit: ' + fmt(best)}</p>` : ''}
     ${tired ? `<p>${nm} is too tired for another round. Time for a nap!</p>` : ''}
