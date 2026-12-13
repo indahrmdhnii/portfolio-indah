@@ -156,6 +156,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-o
 .names input,label.cname input{min-width:0;border:2px solid var(--line);border-radius:14px;padding:9px 12px;font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:#fff}
 .names input:focus,label.cname input:focus{outline:none;border-color:var(--rose)}
 label.cname{max-width:260px;margin:0 0 10px}
+.cog{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+.cog svg{width:26px;height:26px}
+.cog:hover,.cog:focus-visible{border-color:var(--rose)}
+.reset{margin-top:18px;padding-top:14px;border-top:2px dashed var(--line)}
+.reset .note{margin:0 0 10px}
+.big.warn{background:#d9534f;border-color:#d9534f;color:#fff}
+/* first-time tutorial: a soft spotlight on one button at a time, with a little card that can be skipped */
+.tut{position:fixed;inset:0;z-index:70}
+.tut[hidden]{display:none}
+.tspot{position:fixed;border-radius:22px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(74,50,54,.55);transition:left .3s,top .3s,width .3s,height .3s;pointer-events:none}
+.tcard{position:fixed;width:min(320px,calc(100vw - 24px));background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:14px 16px 12px;box-shadow:0 10px 30px rgba(74,50,54,.25);transition:left .3s,top .3s}
+.tcard p{margin:0 0 12px;font-size:16px;line-height:1.35;color:var(--ink)}
+.tcard p b{color:var(--rose)}
+.trow{display:flex;align-items:center;gap:10px}
+.tstep{flex:1;color:var(--soft);font-size:13px;font-weight:600}
+.tskip{background:none;border:0;color:var(--soft);font:inherit;font-weight:600;font-size:15px;padding:8px 6px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tcard .big{min-height:42px;padding:8px 18px}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--soft);max-width:260px}
 input[type=text]{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;color:var(--ink)}
 .try{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:2px solid var(--line);background:#fff6f7;pointer-events:auto}
@@ -208,6 +225,7 @@ input[type=text]{font:inherit;font-size:16px;border:2px solid var(--line);border
     <input class="who" id="who" type="text" maxlength="14" aria-label="Your friend's name, tap to rename" value="Indah">
     <div class="meters" id="meters"></div>
     <span class="purse" id="purse" aria-label="Petals"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#petal"/></svg><span id="pts">0</span></span>
+    <button class="cog" id="cogBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 4h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2z" fill="#f08fa5" stroke="#c4566f" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="6" fill="#fffaf3" stroke="#c4566f" stroke-width="2"/></svg></button>
   </header>
   <section class="panel" id="panel">
     <div class="pane" id="pane"></div>
@@ -227,6 +245,23 @@ input[type=text]{font:inherit;font-size:16px;border:2px solid var(--line);border
   </section>
 </div>
 
+<div class="tut" id="tut" role="dialog" aria-modal="true" aria-labelledby="tutTxt" hidden><div class="tspot" id="tspot"></div><div class="tcard" id="tcard"><p id="tutTxt"></p><div class="trow"><span class="tstep" id="tutN"></span><button class="tskip" id="tutSkip">Skip</button><button class="big" id="tutNext">Next</button></div></div></div>
+
+<div class="modal" id="setM" role="dialog" aria-modal="true" aria-labelledby="setT" hidden>
+  <div class="sheet">
+    <h1 id="setT">Settings</h1>
+    <p>Your progress is saved on this device.</p>
+    <div class="row" id="setPick"></div>
+    <div class="names"><label>Friend's name<input id="sKid" type="text" maxlength="14" autocomplete="off"></label><label>Cat's name<input id="sCat" type="text" maxlength="14" autocomplete="off"></label></div>
+    <div class="row" style="margin-top:14px"><button class="big" id="setDone">Done</button></div>
+    <div class="reset" id="setReset">
+      <p class="note">Start over erases the clothes, petals, food and names saved on this device.</p>
+      <button class="big alt" id="resetAsk">Start over</button>
+    </div>
+    <button class="tskip" id="tutAgain" style="margin-top:12px">Show the tutorial again</button>
+  </div>
+</div>
+
 <div class="modal" id="gift" role="dialog" aria-modal="true" aria-labelledby="giftT">
   <div class="sheet">
     <svg class="gift" viewBox="0 0 120 110" aria-hidden="true">
@@ -242,7 +277,7 @@ input[type=text]{font:inherit;font-size:16px;border:2px solid var(--line);border
     <div class="amt"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#petal"/></svg><span id="giftAmt"></span></div>
     <p id="giftNote">Petals to spend: enough for every hairstyle, outfit, pair of shoes and accessory, plus lots of food.</p>
     <button class="big" id="giftGo">Let&#39;s play</button>
-    <p class="note" style="margin-top:12px">Nothing is saved, so every time you come back you start fresh with a full purse.</p>
+    <p class="note" style="margin-top:12px">Your progress is saved on this device. You can switch friends or start over any time from the gear button.</p>
   </div>
 </div>
 
@@ -6164,17 +6199,72 @@ function drawGift(){ $('#giftAmt').textContent = '+' + fmt(giftFor(st.g));
 $('#nmKid').addEventListener('input', e => { st.name[st.g] = e.target.value.trim() || NAMES[st.g]; drawTop(); });
 $('#nmCat').addEventListener('input', e => { st.cname[st.g] = e.target.value.trim() || CATNAME[st.g]; });
 for (const q of ['#nmKid', '#nmCat']) $(q).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-$('#giftGo').addEventListener('click', () => { $('#gift').hidden = true; st.started = true; drawAll();
+$('#giftGo').addEventListener('click', () => { $('#gift').hidden = true; st.started = true; drawAll(); setTimeout(saveNow, 1300); if (!st.tut) setTimeout(tutStart, 1500);
   const from = st.pts, to = st.pts + giftFor(st.g), s0 = performance.now();
   const step = t => { const k = Math.min(1, (t - s0) / 1100); st.pts = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); $('#pts').textContent = fmt(st.pts); if (k < 1) requestAnimationFrame(step); else { st.pts = to; purseBump(); } };
   requestAnimationFrame(step);
   const r = $('#purse').getBoundingClientRect(); for (let i = 0; i < 8; i++) setTimeout(() => fx(ICON.petal, r.left + Math.random() * r.width, scene.getBoundingClientRect().top + 30 + Math.random() * 60), i * 90);
   setMode('happy', 1200); hop(); say("Hi, I'm " + st.name[st.g] + ' and this is ' + catNm() + '! Let\'s go shopping in the Wardrobe and Kitchen.'); });
 
-function start(saved){ st = Object.assign(fresh(), saved && saved.look && saved.owned && !Array.isArray(saved.owned) ? saved : {}); st.cname = {...CATNAME, ...(st.cname || {})}; st.coat = {...COAT0, ...(st.coat || {})}; if (st.started) $('#gift').hidden = true;
+function start(saved){ st = Object.assign(fresh(), saved && saved.look && saved.owned && !Array.isArray(saved.owned) ? saved : {}); st.cname = {...CATNAME, ...(st.cname || {})}; st.coat = {...COAT0, ...(st.coat || {})};
+  for (const g of ['f', 'm']){ st.look[g] = {...DEF[g], ...(st.look[g] || {})}; st.owned[g] = st.owned[g] || []; } st.name = {...NAMES, ...(st.name || {})}; if (st.started) $('#gift').hidden = true;
   if (!R){ $('#nogl').hidden = false; } drawAll(); drawGift(); fit(); }
 window.claude?.hot?.snapshot?.(() => st);
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+/* ---------- saving on this device ---------- */
+const SAVE = 'petal-pals-save-v1';
+function loadSave(){ try { const s = JSON.parse(localStorage.getItem(SAVE) || 'null'); return s && s.started ? s : null; } catch (e) { return null; } }
+function saveNow(){ if (!st || !st.started) return; try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) {} }
+setInterval(saveNow, 2500); addEventListener('pagehide', saveNow); document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+
+/* ---------- settings: switch friend, rename, start over ---------- */
+function drawSettings(){ $('#setPick').innerHTML = ['f', 'm'].map(g => `<button class="pick" aria-pressed="${st.g === g}" data-sg="${g}">${thumb('portrait', null, g)}${esc(st.name[g])}</button>`).join('');
+  $('#setPick').querySelectorAll('[data-sg]').forEach(b => b.addEventListener('click', () => { if (st.g === b.dataset.sg) return; st.g = b.dataset.sg; preview = null; cancelTry(); drawSettings(); drawAll(); saveNow(); }));
+  $('#sKid').value = st.name[st.g]; $('#sKid').placeholder = NAMES[st.g]; $('#sCat').value = catNm(); $('#sCat').placeholder = CATNAME[st.g];
+  $('#setReset').innerHTML = `<p class="note">Start over erases the clothes, petals, food and names saved on this device.</p><button class="big alt" id="resetAsk">Start over</button>`;
+  $('#resetAsk').addEventListener('click', () => { $('#setReset').innerHTML = `<p class="note"><b>Erase everything and start fresh?</b> This can't be undone.</p><div class="row"><button class="big warn" id="resetYes">Yes, start over</button><button class="big alt" id="resetNo">Cancel</button></div>`;
+    $('#resetNo').addEventListener('click', drawSettings); $('#resetYes').addEventListener('click', resetGame); $('#resetNo').focus(); }); }
+function openSettings(){ if (!st.started) return; drawSettings(); $('#setM').hidden = false; $('#setDone').focus(); }
+function closeSettings(){ $('#setM').hidden = true; drawAll(); saveNow(); $('#cogBtn').focus({preventScroll: true}); }
+function resetGame(){ try { localStorage.removeItem(SAVE); } catch (e) {} $('#setM').hidden = true; st = fresh(); preview = null; cancelTry(); $('#gift').hidden = false; drawAll(); drawGift(); }
+/* ---------- a short tutorial that points at each button; Skip ends it, and it only shows once ---------- */
+const TUT = [
+  ['#who', () => `This is <b>${esc(st.name[st.g])}</b>! Tap the name to rename your friend.`],
+  ['#meters', () => 'These show <b>hunger</b>, <b>happiness</b> and <b>energy</b>. Feed, play and sleep to keep them up.'],
+  ['#purse', () => 'Your <b>petals</b>. Spend them on clothes, shoes, accessories and food.'],
+  ['#cogBtn', () => '<b>Settings</b>: switch friends, change names, or start over.'],
+  ['kid', () => `Tap <b>${esc(st.name[st.g])}</b> to pat, or drag sideways to turn around. Tap <b>${esc(catNm())}</b> to say hi!`],
+  ['#pane .acts > *', () => 'Things to do in this room show up here.'],
+  ['#prevR,#nextR', () => 'Use the arrows to visit the <b>Kitchen</b>, <b>Wardrobe</b> and <b>Bedroom</b>.'],
+  ['#gameBtn', () => '<b>Mini games</b>! Play to win more petals.']];
+let tutI = -1;
+function tutRect(q){ if (q === 'kid' && R && K){ try { const h = headScreen(), f = R.project(cam, wpos(K.root)), w = h.r * 2.6; return {left: h.x - w / 2, top: h.y - h.r * 1.4, width: w, height: f[1] - h.y + h.r * 1.6}; } catch (e) {} q = '#scene'; }
+  /* several selectors: the spotlight covers all of them */
+  const rs = q.split(',').flatMap(x => [...document.querySelectorAll(x)]).map(e => e.getBoundingClientRect()).filter(r => r.width); if (!rs.length) return null;
+  const l = Math.min(...rs.map(r => r.left)), t = Math.min(...rs.map(r => r.top)), rr = Math.max(...rs.map(r => r.right)), b = Math.max(...rs.map(r => r.bottom)); return {left: l, top: t, width: rr - l, height: b - t}; }
+function tutShow(){ const [q, txt] = TUT[tutI], r = tutRect(q), sp = $('#tspot'), cd = $('#tcard'), pad = 6;
+  $('#tutTxt').innerHTML = txt(); $('#tutN').textContent = (tutI + 1) + ' / ' + TUT.length; $('#tutNext').textContent = tutI === TUT.length - 1 ? "Let's go!" : 'Next';
+  if (!r){ tutNext(); return; }
+  Object.assign(sp.style, {left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px'});
+  /* the card goes below the spotlight when there is room, otherwise above it, and never off screen */
+  const cw = cd.offsetWidth, ch = cd.offsetHeight, vw = innerWidth, vh = innerHeight, below = r.top + r.height + pad + 12;
+  let y = below + ch < vh - 8 ? below : r.top - pad - 12 - ch; if (y < 8) y = Math.max(8, Math.min(vh - ch - 8, r.top + r.height / 2 - ch / 2));
+  const x = Math.max(12, Math.min(vw - cw - 12, r.left + r.width / 2 - cw / 2)); Object.assign(cd.style, {left: x + 'px', top: y + 'px'}); $('#tutNext').focus({preventScroll: true}); }
+function tutStart(){ if (st.room !== 'ruang') go('ruang'); tutI = 0; $('#tut').hidden = false; requestAnimationFrame(() => requestAnimationFrame(tutShow)); }
+function tutEnd(){ $('#tut').hidden = true; tutI = -1; st.tut = true; saveNow(); }
+function tutNext(){ if (++tutI >= TUT.length) tutEnd(); else tutShow(); }
+$('#tutNext').addEventListener('click', tutNext);
+$('#tutSkip').addEventListener('click', tutEnd);
+addEventListener('keydown', e => { if (tutI >= 0 && e.key === 'Escape') tutEnd(); });
+addEventListener('resize', () => { if (tutI >= 0) tutShow(); });
+$('#tutAgain').addEventListener('click', () => { closeSettings(); setTimeout(tutStart, 250); });
+$('#cogBtn').addEventListener('click', openSettings);
+$('#setDone').addEventListener('click', closeSettings);
+$('#setM').addEventListener('click', e => { if (e.target === $('#setM')) closeSettings(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#setM').hidden) closeSettings(); });
+$('#sKid').addEventListener('input', e => { st.name[st.g] = e.target.value.trim() || NAMES[st.g]; drawTop(); });
+$('#sCat').addEventListener('input', e => { st.cname[st.g] = e.target.value.trim() || CATNAME[st.g]; });
+for (const q of ['#sKid', '#sCat']) $(q).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? loadSave() ?? {});
 if (R) requestAnimationFrame(frame);
 /* ---------- mini games: Petal Catch, Bounce Buddy, Snack Stack and Meow Memory ---------- */
 /* Petal Catch: the friend holds a basket at the bottom of the screen; petals, blossoms and golden petals fall, dry leaves cost a heart */
